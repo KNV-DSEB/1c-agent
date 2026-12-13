@@ -1,0 +1,11 @@
+dist/
+*.dt
+*.1CD
+*.cfl
+*.lck
+tools/*.jar
+src/cf/ConfigDumpInfo.xml
+__pycache__/
+*.pyc
+~$*
+.vscode/

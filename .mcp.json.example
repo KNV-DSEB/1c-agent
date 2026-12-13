@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "1c": {
+      "command": "C:/tools/mcp-1c/mcp-1c.exe",
+      "args": ["--base", "http://localhost:8080/hs/mcp-1c", "--dump", "./src/cf"]
+    }
+  }
+}
