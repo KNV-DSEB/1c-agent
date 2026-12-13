@@ -102,6 +102,17 @@ Gọi theo thứ tự của `docs/quy-trinh-lam-viec.md`:
 Slash command (`.claude/commands/`): `/chon-doanh-nghiep`, `/thiet-ke`, `/xay-dung`, `/build`, `/kiem-tra`,
 `/thuyet-minh`, `/dong-goi`.
 
+## Skill ngoài (cài trên máy, không chép vào repo)
+
+Đội dùng **superpowers** cho quy trình chung và 8 agent ở trên cho kiến thức 1C. Không dùng ECC. Lệnh cài và bảng ghép
+ở `docs/cong-cu-ngoai.md`. Tóm tắt:
+
+- brainstorming khi chọn doanh nghiệp và thiết kế; writing-plans trước `/xay-dung`; subagent-driven-development giao
+  việc cho 8 agent 1C; systematic-debugging khi build lỗi.
+- TDD trong 1C: "test" là `build-all.ps1` + `check_solution.py`, không viết khung test riêng.
+- Sơ đồ quy trình cho thuyết minh: skill Diagram Design nếu đã cài, nếu không thì Mermaid.
+- Khi mâu thuẫn: đề thi và file này > skill 1C của repo > skill ngoài.
+
 ## Khi build lỗi
 
 - Đọc log trong `dist/logs/*.log` (script ghi qua `/Out`). Lỗi LoadConfigFromFiles thường do: UUID trùng, tên đối tượng

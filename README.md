@@ -18,6 +18,7 @@ file nộp: `.dt` (có dữ liệu mẫu, tài khoản không mật khẩu) và 
    powershell -ExecutionPolicy Bypass -File scripts/export-samples.ps1 -SampleIB "D:\1c\sample-ib"
    ```
 5. **Mở Claude Code** tại thư mục repo (`cd D:\1c-agent` rồi `claude`, hoặc mở thư mục trong VS Code có Claude Code).
+   Lần đầu, cài superpowers (và skill sơ đồ nếu muốn) theo `docs/cong-cu-ngoai.md`.
 6. **Làm theo các lệnh** (gõ trong Claude Code):
    | Lệnh | Việc |
    |---|---|

@@ -13,7 +13,8 @@ Nguyên tắc:
 3. Lấy nội dung từ `docs/design/*.md`, không chép lại đề bài.
 4. Ảnh chụp: liệt kê ảnh cần chụp trong `report/screenshots/DANH-SACH.md` (tên file, màn hình nào, đăng nhập user nào,
    dữ liệu nào) để người dùng chụp; chèn bằng `![Hình x. ...](screenshots/xx.png)`.
-5. Sơ đồ: Mermaid trong `docs/design/processes.md`; xuất ảnh PNG đặt vào `report/screenshots/` nếu pandoc không vẽ Mermaid.
+5. Sơ đồ: dùng skill Diagram Design nếu đã cài (lưu SVG/PNG vào `report/screenshots/`); nếu không, Mermaid trong
+   `docs/design/processes.md`, xuất ảnh PNG vào `report/screenshots/` vì pandoc không vẽ Mermaid.
 6. Có trang "Hướng dẫn kiểm tra cho BTC": phiên bản nền tảng, cách khôi phục .dt, danh sách tài khoản không mật khẩu,
    kịch bản 5 phút để thấy các tính năng chính.
 7. Xuất: `scripts/export-pdf.ps1` (Times New Roman, qua Word). Kiểm tra PDF: mục lục, đánh số hình, không lỗi font tiếng Việt.
