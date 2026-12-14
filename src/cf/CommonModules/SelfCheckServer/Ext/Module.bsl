@@ -155,6 +155,40 @@ Procedure RunChecks(Text) Export
 	AddCheck(Text, "R4_Maintenance_From_Sep", R4Months(Text, "R4_Maintenance_From_Sep", True));
 	AddCheck(Text, "R5_Buckets", R5Buckets(Text));
 	AddCheck(Text, "R3_DaysOverdue_25Dec", R3DaysOverdue25Dec(Text));
+	
+	// QT5 Task 5: phiếu thu lùi ngày không được làm số dư hiện tại âm (08/2026 sau ngày nghiệm thu; 12:00 cùng ngày, trước phiếu thu 16:00)
+	AddCheck(Text, "CR_BackdatedOverPay", WriteFailsWith(
+		DemoDataServer.NewCashReceipt(HaiAcceptance, Date(2026, 8, 1, 16, 0, 0), "Cash", 1),
+		DocumentWriteMode.Posting, "Thu vượt số còn nợ")
+		And WriteFailsWith(
+		DemoDataServer.NewCashReceipt(HaiAcceptance, Date(2026, 6, 20, 12, 0, 0), "Cash", 1),
+		DocumentWriteMode.Posting, "Thu vượt số còn nợ"));
+	
+	// QT5 Task 5: quyền vai trò cho phiếu bảo trì, phiếu thu và 6 báo cáo (roles-matrix)
+	MaintenanceMeta = Metadata.Documents.MaintenanceOrder;
+	CashReceiptMeta = Metadata.Documents.CashReceipt;
+	AddCheck(Text, "Role_TechLead_PostMO",
+		AccessRight("InteractivePosting", MaintenanceMeta, Metadata.Roles.TechLead)
+		And AccessRight("InteractiveUndoPosting", MaintenanceMeta, Metadata.Roles.TechLead)
+		And AccessRight("Insert", MaintenanceMeta, Metadata.Roles.TechLead));
+	AddCheck(Text, "Role_Technician_NoPostMO",
+		Not AccessRight("InteractivePosting", MaintenanceMeta, Metadata.Roles.Technician)
+		And AccessRight("Insert", MaintenanceMeta, Metadata.Roles.Technician));
+	AddCheck(Text, "Role_Accountant_PostCR",
+		AccessRight("InteractivePosting", CashReceiptMeta, Metadata.Roles.Accountant)
+		And AccessRight("Insert", CashReceiptMeta, Metadata.Roles.Accountant));
+	AddCheck(Text, "Role_Sales_NoCR",
+		Not AccessRight("Read", CashReceiptMeta, Metadata.Roles.Sales)
+		And AccessRight("Use", Metadata.Reports.FilterDueEquipment, Metadata.Roles.Sales)
+		And AccessRight("View", Metadata.Reports.FilterDueEquipment, Metadata.Roles.Sales));
+	AddCheck(Text, "Role_Warehouse_R6",
+		AccessRight("Use", Metadata.Reports.TechnicianSchedule, Metadata.Roles.Warehouse)
+		And AccessRight("View", Metadata.Reports.TechnicianSchedule, Metadata.Roles.Warehouse)
+		And AccessRight("Read", MaintenanceMeta, Metadata.Roles.Warehouse));
+	AddCheck(Text, "Role_Director_R5",
+		AccessRight("Use", Metadata.Reports.DebtAgingAndTopCustomers, Metadata.Roles.Director)
+		And AccessRight("View", Metadata.Reports.DebtAgingAndTopCustomers, Metadata.Roles.Director)
+		And AccessRight("View", Metadata.Subsystems.Accounting, Metadata.Roles.Director));
 
 EndProcedure
 

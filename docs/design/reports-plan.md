@@ -1,4 +1,4 @@
-﻿# Kế hoạch báo cáo (→ PDF mục 4.5)
+# Kế hoạch báo cáo (→ PDF mục 4.5)
 
 > Bản sửa vòng 2, 2026-12-14. Mỗi báo cáo là Report + Data Composition Schema (SKD), có tham số `ReportDate` với
 > mặc định là đầu ngày hiện tại (`StandardBeginningDate`, `BeginningOfThisDay`, đặt qua `DataParameters` của cài đặt) để BTC mở ngày nào cũng ra đúng.

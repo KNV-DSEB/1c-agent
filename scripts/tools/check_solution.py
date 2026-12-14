@@ -153,7 +153,7 @@ def check_reports_plan(root: Path) -> None:
     if not p.exists():
         return
     t = p.read_text(encoding="utf-8")
-    rows = [r for r in t.splitlines() if r.startswith("| BC") and r.count("|") > 4]
+    rows = [r for r in t.splitlines() if re.match(r"\| (BC|R\d)", r) and r.count("|") > 4]
     filled = [r for r in rows if r.split("|")[2].strip()]
     tn = sum("Tác nghiệp" in r for r in filled)
     qt = sum("Quản trị" in r for r in filled)

@@ -177,7 +177,7 @@ WHERE
 					</dcsset:appearance>
 				</dcsset:item>
 			</dcsset:conditionalAppearance>
-			<dcsset:dataParameters><dcscor:item xsi:type="dcsset:SettingsParameterValue"><dcscor:use>true</dcscor:use><dcscor:parameter>ReportDate</dcscor:parameter><dcscor:value xsi:type="v8:StandardBeginningDate"><v8:variant xsi:type="v8:StandardBeginningDateVariant">BeginningOfThisDay</v8:variant></dcscor:value></dcscor:item></dcsset:dataParameters>
+			<dcsset:dataParameters><dcscor:item xsi:type="dcsset:SettingsParameterValue"><dcscor:use>true</dcscor:use><dcscor:parameter>ReportDate</dcscor:parameter><dcscor:value xsi:type="v8:StandardBeginningDate"><v8:variant xsi:type="v8:StandardBeginningDateVariant">BeginningOfThisDay</v8:variant></dcscor:value><dcsset:userSettingID>98a0c528-6009-43c1-82e3-df8033b7d458</dcsset:userSettingID></dcscor:item></dcsset:dataParameters>
 			<dcsset:item xsi:type="dcsset:StructureItemGroup">
 					<dcsset:groupItems>
 						<dcsset:item xsi:type="dcsset:GroupItemField">

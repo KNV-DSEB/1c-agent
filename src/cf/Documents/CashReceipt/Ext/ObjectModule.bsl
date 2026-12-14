@@ -73,6 +73,21 @@ Procedure Posting(Cancel, PostingMode)
 	If Selection.Next() Then
 		PostingServer.ReportError(StrTemplate("Thu vượt số còn nợ của chứng từ %1 là %2.",
 			DebtDocument, -Selection.AmountBalance), Cancel);
+		Return;
+	EndIf;
+	
+	// Phiếu thu lùi ngày: số dư tại mốc của phiếu còn đủ nhưng các phiếu thu sau đó làm số dư hiện tại âm
+	Query.Text =
+	"SELECT
+	|	CS.AmountBalance AS AmountBalance
+	|FROM
+	|	AccumulationRegister.CustomerSettlements.Balance(, DebtDocument = &DebtDocument) AS CS
+	|WHERE
+	|	CS.AmountBalance < 0";
+	Selection = Query.Execute().Select();
+	If Selection.Next() Then
+		PostingServer.ReportError(StrTemplate("Thu vượt số còn nợ của chứng từ %1 là %2.",
+			DebtDocument, -Selection.AmountBalance), Cancel);
 	EndIf;
 	
 EndProcedure
