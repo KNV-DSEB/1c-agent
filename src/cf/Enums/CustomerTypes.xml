@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<MetaDataObject xmlns="http://v8.1c.ru/8.3/MDClasses" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:cmi="http://v8.1c.ru/8.2/managed-application/cmi" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xen="http://v8.1c.ru/8.3/xcf/enums" xmlns:xpr="http://v8.1c.ru/8.3/xcf/predef" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.20">
+	<Enum uuid="ec3df688-8a5b-403d-b5e4-51a02ed845a5">
+		<InternalInfo>
+			<xr:GeneratedType name="EnumRef.CustomerTypes" category="Ref">
+				<xr:TypeId>ac7e183e-eaee-4ad8-bb58-63f04d806a8f</xr:TypeId>
+				<xr:ValueId>e8da69b8-0082-4ddd-88cc-d12c43c9cb41</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="EnumManager.CustomerTypes" category="Manager">
+				<xr:TypeId>04729895-190f-4932-a185-2f0053a381a5</xr:TypeId>
+				<xr:ValueId>f6b2a224-494e-46e8-ade8-7af56e1f3ceb</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="EnumList.CustomerTypes" category="List">
+				<xr:TypeId>f929b01c-b521-4134-a14a-c0a46a6fefd0</xr:TypeId>
+				<xr:ValueId>008758b3-613c-4089-a919-1732a6ce136a</xr:ValueId>
+			</xr:GeneratedType>
+		</InternalInfo>
+		<Properties>
+			<Name>CustomerTypes</Name>
+			<Synonym>
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Loại khách</v8:content>
+				</v8:item>
+			</Synonym>
+			<Comment/>
+			<UseStandardCommands>false</UseStandardCommands>
+			<Characteristics/>
+			<QuickChoice>true</QuickChoice>
+			<ChoiceMode>BothWays</ChoiceMode>
+			<DefaultListForm/>
+			<DefaultChoiceForm/>
+			<AuxiliaryListForm/>
+			<AuxiliaryChoiceForm/>
+			<ListPresentation/>
+			<ExtendedListPresentation/>
+			<Explanation/>
+			<ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput>
+		</Properties>
+		<ChildObjects><EnumValue uuid="c073391c-54af-4db0-ab78-2a5619cf0426"><Properties><Name>Individual</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Cá nhân/hộ gia đình</v8:content></v8:item></Synonym><Comment/></Properties></EnumValue><EnumValue uuid="9629d9d8-793f-40c1-8b63-c03ea46e1983"><Properties><Name>Organization</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Tổ chức</v8:content></v8:item></Synonym><Comment/></Properties></EnumValue></ChildObjects>
+	</Enum>
+</MetaDataObject>

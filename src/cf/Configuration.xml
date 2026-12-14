@@ -249,6 +249,7 @@
 			<Subsystem>Warehouse</Subsystem>
 			<Subsystem>Management</Subsystem>
 			<Subsystem>Accounting</Subsystem>
+			<Subsystem>SalesArea</Subsystem>
 			<Role>FullRights</Role>
 			<Role>Warehouse</Role>
 			<Role>Accountant</Role>
@@ -258,14 +259,22 @@
 			<CommonModule>PostingServer</CommonModule>
 			<CommonModule>ServiceServer</CommonModule>
 			<CommonModule>SelfCheckServer</CommonModule>
+			<Constant>DiscountApprovalThreshold</Constant>
+			<Constant>DueWarningDays</Constant>
 			<Catalog>Items</Catalog>
 			<Catalog>Units</Catalog>
 			<Catalog>Departments</Catalog>
 			<Catalog>Employees</Catalog>
 			<Catalog>Suppliers</Catalog>
+			<Catalog>CustomerSegments</Catalog>
+			<Catalog>ServiceAreas</Catalog>
+			<Catalog>Customers</Catalog>
 			<Document>GoodsReceipt</Document>
 			<Enum>ItemTypes</Enum>
+			<Enum>CustomerTypes</Enum>
 			<Report>StockAndFilterDemand</Report>
+			<DataProcessor>SystemSettings</DataProcessor>
+			<InformationRegister>ItemPrices</InformationRegister>
 			<AccumulationRegister>Stock</AccumulationRegister>
 		</ChildObjects>
 	</Configuration>

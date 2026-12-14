@@ -38,7 +38,7 @@ Ký hiệu (tên quyền đúng như trong mẫu `reference/samples/cf/Roles/Ful
 | Constants | R | R | R | R | R | R U |
 | Báo cáo | R1, R3 | R1, R2, R6 | R1, R2, R6 | R2, R6 | R3 | R1–R6 |
 | Phân hệ (View) | Kinh doanh | Kỹ thuật | Kỹ thuật | Kho | Kế toán | Tất cả 5 |
-| ConstantsForm | — | — | — | — | — | R U |
+| SystemSettings (xử lý) | — | — | — | — | — | R U |
 
 Đường vào giao diện cho mỗi bước "tạo dựa trên" (chứng từ gốc nằm trong phân hệ của người lập, xem `metadata-plan.md`):
 Kho thấy `SalesOrder` → tạo `GoodsIssue`; Kỹ thuật thấy `GoodsIssue` → tạo `InstallationAcceptance`, thấy

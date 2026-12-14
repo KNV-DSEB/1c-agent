@@ -14,7 +14,7 @@
 ## Tổng số
 
 6 Enum, 2 Constant, 9 Catalog, 7 Document, 2 Information register, 3 Accumulation register, 6 Report, 3 Common module,
-1 Common form, 10 Role, 5 Subsystem.
+1 DataProcessor, 10 Role, 5 Subsystem.
 
 ## Thiết lập cấu hình (đặt ngay sau `init_src.py`)
 
@@ -22,7 +22,7 @@
 |---|---|---|
 | `CompatibilityMode` trong `src/cf/Configuration.xml` | `Version8_3_22` | Đề yêu cầu 8.3.22 trở lên; mẫu do bản 8.3.27 xuất ra mang `Version8_3_27`, máy chấm chạy 8.3.22–8.3.26 có thể không mở được. Mọi hàm dùng trong thiết kế đều có từ 8.3.22 trở xuống |
 | `DescriptionLength` | `Items`, `Customers`, `Suppliers`: 100; `InstalledEquipment`: 150; các Catalog còn lại: 50 | Mẫu clone giữ 25 ký tự, sẽ cắt tên như "Hệ thống lọc tổng đầu nguồn 1 m³/h" |
-| Common form `ConstantsForm` | Form kiểu Constants (ConstantsSet) cho `DiscountApprovalThreshold`, `DueWarningDays`; đưa vào phân hệ `Management` | Constant không tự hiện thành lệnh trên giao diện; Giám đốc cần chỗ sửa tham số |
+| DataProcessor `SystemSettings` (Tham số hệ thống) | Xử lý có một form hai trường (`DiscountApprovalThreshold`, `DueWarningDays`), đọc/ghi Constant; đưa vào phân hệ `Management` | Constant không tự hiện thành lệnh trên giao diện; Giám đốc cần chỗ sửa tham số. Dùng DataProcessor thay Common form vì mẫu nền tảng của đội có sẵn khuôn DataProcessor kèm form và lệnh |
 | Default roles | `FullRights`, `SystemAdministrator` | Theo webinar |
 
 ## Enum
@@ -124,7 +124,7 @@ trò nào cần quyền ghi register.
 | `Technical` | Kỹ thuật | `InstalledEquipment`, `GoodsIssue` (xem, để tạo biên bản dựa trên), `InstallationAcceptance`, `MaintenanceOrder`, R1, R2, R6 | `Technician`, `TechLead`, `Director` |
 | `Warehouse` | Kho | `Items`, `Units`, `Suppliers`, `SalesOrder` (xem, để tạo phiếu xuất dựa trên), `GoodsReceipt`, `GoodsIssue`, `MaintenanceOrder` (xem), R2, R6 | `Warehouse`, `Director` |
 | `Accounting` | Kế toán | `InstallationAcceptance`, `MaintenanceOrder` (xem, để tạo phiếu thu dựa trên), `GoodsReceipt` (xem, đối chiếu hóa đơn NCC), `CashReceipt`, R3 | `Accountant`, `Director` |
-| `Management` | Quản trị | `ItemPrices`, `ConstantsForm`, R4, R5, `Employees`, `Departments`, `ServiceAreas` | `Director` |
+| `Management` | Quản trị | `ItemPrices`, `SystemSettings`, R4, R5, `Employees`, `Departments`, `ServiceAreas` | `Director` |
 
 Mỗi bước "tạo dựa trên" trong quy trình cần chứng từ gốc nằm trong phân hệ của người lập (đã kiểm theo QT2–QT5).
 Thiếu quyền View với phân hệ thì người dùng có quyền trên đối tượng nhưng không thấy trên giao diện, nên tick đủ cho

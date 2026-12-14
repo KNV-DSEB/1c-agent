@@ -49,6 +49,15 @@ Procedure RunChecks(Text) Export
 		Not AccessRight("InteractivePosting", GoodsReceiptMeta, Metadata.Roles.Accountant)
 		And AccessRight("Read", GoodsReceiptMeta, Metadata.Roles.Accountant));
 	
+	// QT1: bảng giá theo ngày, tham số hệ thống, khách hàng
+	PP = DemoDataServer.ItemRef("Lõi PP 5 micron");
+	AddCheck(Text, "Price_PP_Jun_120000", ServiceServer.GetPrice(PP, Date(2026, 6, 15)) = 120000);
+	AddCheck(Text, "Price_PP_Nov_130000", ServiceServer.GetPrice(PP, Date(2026, 11, 5)) = 130000);
+	AddCheck(Text, "Price_None_0", ServiceServer.GetPrice(PP, Date(2026, 5, 1)) = 0);
+	AddCheck(Text, "Const_Threshold_10", Constants.DiscountApprovalThreshold.Get() = 10
+		And Constants.DueWarningDays.Get() = 14);
+	AddCheck(Text, "Customers_8", CustomerCount() = 8);
+
 EndProcedure
 
 #EndRegion
@@ -146,6 +155,16 @@ Function R2Runs(Text)
 			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
 		Return False;
 	EndTry;
+	
+EndFunction
+
+// Số khách hàng đã nạp.
+Function CustomerCount()
+	
+	Query = New Query("SELECT COUNT(*) AS Cnt FROM Catalog.Customers");
+	Selection = Query.Execute().Select();
+	Selection.Next();
+	Return Selection.Cnt;
 	
 EndFunction
 

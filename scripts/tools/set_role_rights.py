@@ -59,7 +59,10 @@ def main() -> None:
     if not tpl:
         raise SystemExit(f"Mẫu FullRights không có khuôn cho loại {md_type}")
     if a.object == "Configuration":
-        a.object = f"Configuration.{mc.config_name(mc.SRC)}"  # khối quyền cấp cấu hình mang tên cấu hình
+        cfg_name = mc.config_name(mc.SRC)
+        if not cfg_name:
+            raise SystemExit("Không đọc được tên cấu hình từ src/cf/Configuration.xml; chạy init_src.py trước")
+        a.object = f"Configuration.{cfg_name}"  # khối quyền cấp cấu hình mang tên cấu hình
     elif md_type == "Configuration" or "." not in a.object:
         raise SystemExit(f"Tên đối tượng '{a.object}' không hợp lệ; quyền cấp cấu hình dùng --object Configuration")
     elif (md_type, a.object.split(".", 1)[1]) not in mc.config_child_objects(mc.SRC):

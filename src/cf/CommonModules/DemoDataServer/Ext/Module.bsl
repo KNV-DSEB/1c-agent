@@ -7,6 +7,7 @@
 // Nạp toàn bộ dữ liệu mẫu và tạo user. Thứ tự: Catalog -> Information register -> Document -> User.
 Procedure FillAll() Export
 	
+	FillConstants();
 	FillCatalogs();
 	FillInformationRegisters();
 	FillDocuments();
@@ -59,6 +60,13 @@ EndFunction
 Function SupplierRef(Description) Export
 	
 	Return FindOrCreate(Catalogs.Suppliers, Description);
+	
+EndFunction
+
+// Khách hàng theo tên (tìm-hoặc-tạo).
+Function CustomerRef(Description) Export
+	
+	Return FindOrCreate(Catalogs.Customers, Description);
 	
 EndFunction
 
@@ -150,8 +158,59 @@ Procedure FillCatalogs()
 		+ "Công ty TNHH Nhập khẩu Thiết bị Nước Hoàn Cầu", ";") Do
 		SupplierRef(Name);
 	EndDo;
+	For Each Name In StrSplit("KV1 – Trung tâm;KV2 – Phía Đông;KV3 – Phía Tây;KV4 – Phía Bắc;KV5 – Ven biển;"
+		+ "KV6 – Khu công nghiệp", ";") Do
+		FindOrCreate(Catalogs.ServiceAreas, Name);
+	EndDo;
+	For Each Name In StrSplit("Hộ gia đình;Nhà hàng – khách sạn;Trường học;Bệnh viện – phòng khám;Nhà máy – KCN", ";") Do
+		FindOrCreate(Catalogs.CustomerSegments, Name);
+	EndDo;
 	FillEmployees();
 	FillItems();
+	FillCustomers();
+	
+EndProcedure
+
+// Tham số hệ thống (seed-plan, dòng Constant).
+Procedure FillConstants()
+	
+	Constants.DiscountApprovalThreshold.Set(10);
+	Constants.DueWarningDays.Set(14);
+	
+EndProcedure
+
+// Khách hàng: Description | Loại | Nhóm | Khu vực | Số ngày được nợ | Phụ trách | Địa chỉ | Điện thoại (hư cấu).
+Procedure FillCustomers()
+	
+	Rows = New Array;
+	Rows.Add("Anh Nguyễn Văn Hải|Individual|Hộ gia đình|KV1 – Trung tâm|0|Nguyễn Thị Lan|"
+		+ "Số 12 phố Điện Biên Phủ, quận Hồng Bàng, Hải Phòng|0912 000 101");
+	Rows.Add("Chị Trần Thị Hoa|Individual|Hộ gia đình|KV2 – Phía Đông|0|Nguyễn Thị Lan|"
+		+ "Số 45 đường Lê Hồng Phong, quận Hải An, Hải Phòng|0912 000 102");
+	Rows.Add("Anh Lê Quang Vinh|Individual|Hộ gia đình|KV3 – Phía Tây|0|Nguyễn Thị Lan|"
+		+ "Số 8 đường Nguyễn Văn Linh, quận Lê Chân, Hải Phòng|0912 000 103");
+	Rows.Add("Chị Phạm Thu Hằng|Individual|Hộ gia đình|KV4 – Phía Bắc|0|Nguyễn Thị Lan|"
+		+ "Số 27 đường Phạm Văn Đồng, quận Kiến An, Hải Phòng|0912 000 104");
+	Rows.Add("Nhà hàng Hải sản Biển Xanh|Organization|Nhà hàng – khách sạn|KV5 – Ven biển|15|Phạm Quốc Bảo|"
+		+ "Số 3 đường Đồ Sơn, quận Đồ Sơn, Hải Phòng|0225 3800 201");
+	Rows.Add("Trường Tiểu học Hoa Sen|Organization|Trường học|KV2 – Phía Đông|30|Phạm Quốc Bảo|"
+		+ "Số 60 đường Lạch Tray, quận Ngô Quyền, Hải Phòng|0225 3800 202");
+	Rows.Add("Phòng khám Đa khoa An Tâm|Organization|Bệnh viện – phòng khám|KV1 – Trung tâm|30|Phạm Quốc Bảo|"
+		+ "Số 19 phố Trần Phú, quận Ngô Quyền, Hải Phòng|0225 3800 203");
+	Rows.Add("Công ty TNHH May mặc Minh Phát|Organization|Nhà máy – KCN|KV6 – Khu công nghiệp|30|Phạm Quốc Bảo|"
+		+ "Lô CN5, khu công nghiệp Đình Vũ, quận Hải An, Hải Phòng|0225 3800 204");
+	For Each RowText In Rows Do
+		Parts = StrSplit(RowText, "|", True);
+		Fields = New Structure;
+		Fields.Insert("CustomerType", Enums.CustomerTypes[Parts[1]]);
+		Fields.Insert("Segment", FindOrCreate(Catalogs.CustomerSegments, Parts[2]));
+		Fields.Insert("ServiceArea", FindOrCreate(Catalogs.ServiceAreas, Parts[3]));
+		Fields.Insert("PaymentTermDays", Number(Parts[4]));
+		Fields.Insert("Manager", EmployeeRef(Parts[5]));
+		Fields.Insert("Address", Parts[6]);
+		Fields.Insert("Phone", Parts[7]);
+		FindOrCreate(Catalogs.Customers, Parts[0], Fields);
+	EndDo;
 	
 EndProcedure
 
@@ -259,7 +318,27 @@ EndFunction
 // Information register: giá, định mức, trạng thái theo thời gian.
 Procedure FillInformationRegisters()
 	
-	// TODO (data-seeder)
+	FillItemPrices();
+	
+EndProcedure
+
+// Giá bán: mỗi mặt hàng (không phải nhóm) hai đợt giá, 01/06/2026 và 01/11/2026, lấy từ SalePrice.
+Procedure FillItemPrices()
+	
+	Query = New Query("SELECT Items.Ref AS Ref, Items.Description AS Description FROM Catalog.Items AS Items WHERE NOT Items.IsFolder");
+	Selection = Query.Execute().Select();
+	While Selection.Next() Do
+		RecordSet = InformationRegisters.ItemPrices.CreateRecordSet();
+		RecordSet.Filter.Item.Set(Selection.Ref);
+		For Each PeriodStart In StrSplit("2026-06-01;2026-11-01", ";") Do
+			Parts = StrSplit(PeriodStart, "-");
+			Record = RecordSet.Add();
+			Record.Period = Date(Number(Parts[0]), Number(Parts[1]), Number(Parts[2]));
+			Record.Item = Selection.Ref;
+			Record.Price = SalePrice(Selection.Description, Record.Period);
+		EndDo;
+		RecordSet.Write();
+	EndDo;
 	
 EndProcedure
 

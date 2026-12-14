@@ -257,6 +257,8 @@ EndProcedure
 
 Không gán `User.Password` (đề yêu cầu không mật khẩu).
 
+Tự kiểm (`Check<TAB>Tên<TAB>PASS|FAIL`) nằm ở CommonModule `SelfCheckServer`, thủ tục `RunChecks`; `DemoDataServer.WriteRecordCounts` gọi nó. Thêm kiểm mới vào đó, không vào `DemoDataServer`.
+
 ## 8. Chạy tự động khi build (Ext/ManagedApplicationModule.bsl)
 
 Build gọi `1cv8 ENTERPRISE ... /C "SeedDemoData;<đường dẫn file đếm>"` hoặc `/C "RecordCounts;<file>"`.
