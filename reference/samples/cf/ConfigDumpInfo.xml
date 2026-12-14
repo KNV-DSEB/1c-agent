@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<ConfigDumpInfo xmlns="http://v8.1c.ru/8.3/xcf/dumpinfo" xmlns:xen="http://v8.1c.ru/8.3/xcf/enums" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" format="Hierarchical" version="2.20">
+	<ConfigVersions>
+		<Metadata name="AccumulationRegister.SampleAccumRegister" id="f309eea5-8136-477a-b551-c88f7b2e1da6" configVersion="f306b8089794884b8d2dd1c5b5b440ff00000000">
+			<Metadata name="AccumulationRegister.SampleAccumRegister.Dimension.Item" id="19d550b2-eff8-4f55-a6ad-3030c1517dd1"/>
+			<Metadata name="AccumulationRegister.SampleAccumRegister.Resource.Quantity" id="69670693-a40e-41c1-8eac-29f36eb0f200"/>
+		</Metadata>
+		<Metadata name="AccumulationRegister.SampleTurnoverRegister" id="a55ef0cf-f613-46f1-a81f-edfb04118017" configVersion="28008c90e3a9e14abb71404b153ec27300000000">
+			<Metadata name="AccumulationRegister.SampleTurnoverRegister.Resource.Amount" id="3ba2b815-a2cb-41f5-95b3-f6a88a75e899"/>
+			<Metadata name="AccumulationRegister.SampleTurnoverRegister.Dimension.Item" id="53c5648f-82a1-46e8-b1aa-dc6ece1e4e20"/>
+		</Metadata>
+		<Metadata name="Catalog.SampleCatalog" id="71b9969e-c9c8-4708-880a-dea5fd6913fa" configVersion="7f0161c732bfd04aa9a587d2adc5c7d500000000">
+			<Metadata name="Catalog.SampleCatalog.TabularSection.SampleTable.Attribute.Quantity" id="c273637f-62d0-4068-96ab-85149abe7183"/>
+			<Metadata name="Catalog.SampleCatalog.TabularSection.SampleTable" id="ed4649b3-ff2f-43c9-be2b-19ca565e6c04"/>
+			<Metadata name="Catalog.SampleCatalog.Attribute.SampleAttr" id="f427320c-62d9-4510-9ab5-1c97333946c2"/>
+		</Metadata>
+		<Metadata name="Catalog.SampleCatalog.Form.ItemForm" id="f0f49088-aee6-4de5-b271-c0d9f981c212" configVersion="ee4795bc510fa3469dbb4296ddb1582a00000000"/>
+		<Metadata name="Catalog.SampleCatalog.Form.ItemForm.Form" id="f0f49088-aee6-4de5-b271-c0d9f981c212.0" configVersion="ddb9e80620bfff44b0348d7e71d7cba600000000"/>
+		<Metadata name="Catalog.SampleCatalog.Form.ListForm" id="7f0015db-e08b-4595-9b93-cf2492b5c02d" configVersion="36d8db3f437e3b4db7bdac97aaefc22d00000000"/>
+		<Metadata name="Catalog.SampleCatalog.Form.ListForm.Form" id="7f0015db-e08b-4595-9b93-cf2492b5c02d.0" configVersion="7230a3ba9d06ac44b71f686faca90b6300000000"/>
+		<Metadata name="Catalog.SampleHierCatalog" id="a1d63dc1-fb0a-4b47-90a0-404133ced257" configVersion="91e7b2501441f94d8d15b84d57d6498000000000"/>
+		<Metadata name="CommonModule.SampleCommonModule" id="2948924a-d898-479e-a69d-94399710b32d" configVersion="9b90b3ea9207b54b89daf2335b12ed3e00000000"/>
+		<Metadata name="CommonModule.SampleCommonModule.Module" id="2948924a-d898-479e-a69d-94399710b32d.0" configVersion="b4a240ebd0e6204a94177206300f007f00000000"/>
+		<Metadata name="Configuration.SampleConfig" id="803be4ab-a5d8-4942-aee2-7e4751257e79" configVersion="6665b7db4d8bdc4fb1f09169f025e82200000000"/>
+		<Metadata name="Constant.SampleConstant" id="d7df3d6a-b967-4513-b415-f5b3a9b5380f" configVersion="54230a8828983a42a2b98448ec54324700000000"/>
+		<Metadata name="DataProcessor.SampleDataProcessor" id="423af164-689c-4bdb-a154-c0b3e6ab5594" configVersion="ed9098426072dd4b94fdf9d07e5fd14d00000000"/>
+		<Metadata name="DataProcessor.SampleDataProcessor.Form.Form" id="4527ada8-5326-4f4d-9adc-09a868ab831b" configVersion="1378e14929fdd34cb63cd30083cea1dc00000000"/>
+		<Metadata name="DataProcessor.SampleDataProcessor.Form.Form.Form" id="4527ada8-5326-4f4d-9adc-09a868ab831b.0" configVersion="735a0ee97b1c8f4e9c1376e6cbd57e4a00000000"/>
+		<Metadata name="Document.SampleDocument" id="9be864d1-79c6-4c9a-b4f8-ca3876248cd5" configVersion="e078179669bf0447a9b0ba3adbffe8a900000000">
+			<Metadata name="Document.SampleDocument.Attribute.Item" id="0b77f8d9-97d5-4daf-9ba0-85f75d4f2497"/>
+			<Metadata name="Document.SampleDocument.TabularSection.Items.Attribute.Amount" id="104d3dbe-8ea2-44b0-8500-d299d7da5911"/>
+			<Metadata name="Document.SampleDocument.TabularSection.Items.Attribute.Item" id="52f7f4c8-9a10-4bfa-b3c5-37b5f4bfc69b"/>
+			<Metadata name="Document.SampleDocument.TabularSection.Items" id="5a99169a-a7d0-4b59-9600-3aae2dcc0c4b"/>
+		</Metadata>
+		<Metadata name="Document.SampleDocument.Form.DocumentForm" id="88a9ae6a-a193-42dc-b471-5c559103dd80" configVersion="9095d28af6d91a4cacdc918e29e8e61d00000000"/>
+		<Metadata name="Document.SampleDocument.Form.DocumentForm.Form" id="88a9ae6a-a193-42dc-b471-5c559103dd80.0" configVersion="98783fb2e4e7d24cac4237482021ab8200000000"/>
+		<Metadata name="Document.SampleDocument.ObjectModule" id="9be864d1-79c6-4c9a-b4f8-ca3876248cd5.0" configVersion="f118d2e2b2c513458d48e972722bd34c00000000"/>
+		<Metadata name="Enum.SampleEnum" id="752428d1-f631-4357-9fe6-6164e912e3cb" configVersion="4e87c826ce4daa4e989853667fc4d91400000000">
+			<Metadata name="Enum.SampleEnum.EnumValue.Value1" id="39acf67e-fa00-4a7c-aa27-909ae1a228a1"/>
+			<Metadata name="Enum.SampleEnum.EnumValue.Value2" id="80245322-6023-4568-aadc-b8e9d666a157"/>
+		</Metadata>
+		<Metadata name="InformationRegister.SampleInfoRegister" id="6423e1e1-98ee-4650-8e13-ea33901077aa" configVersion="3399bacbe9b020469e7a258d5c40a0ba00000000">
+			<Metadata name="InformationRegister.SampleInfoRegister.Resource.Price" id="35049d4e-5f74-4207-92a3-f738861e1251"/>
+			<Metadata name="InformationRegister.SampleInfoRegister.Dimension.Item" id="5742d2ae-b189-4590-b508-0584f5ec8d09"/>
+		</Metadata>
+		<Metadata name="Language.English" id="81de9397-6261-41a3-9b6c-e9e8bf1afd10" configVersion="8c3e3c4eeead33419bcc5b1211b5b80b00000000"/>
+		<Metadata name="Language.Vietnamese" id="8655355d-c06b-4a97-aaa1-bbadc4daf931" configVersion="d5c4f5a73a775f47b256a8c399bc8bea00000000"/>
+		<Metadata name="Report.SampleReport" id="87966c4d-b58d-4fab-9c53-983b983207cd" configVersion="0b392f8953ec8546970db1ba6cb58c5f00000000"/>
+		<Metadata name="Report.SampleReport.Template.MainDataCompositionSchema" id="cc880eb5-cf3d-42c2-9095-ba627ba4eb18" configVersion="e260a7186fb1c649bafb0c19f615b91300000000"/>
+		<Metadata name="Report.SampleReport.Template.MainDataCompositionSchema.Template" id="cc880eb5-cf3d-42c2-9095-ba627ba4eb18.0" configVersion="d59210345fb1c24cb4be859a327d9efe00000000"/>
+		<Metadata name="Role.FullRights" id="bf7787b1-c63a-4bf4-b51c-4303e5316410" configVersion="3a7bcfd9e6d54b409ea664af7443bb2f00000000"/>
+		<Metadata name="Role.FullRights.Rights" id="bf7787b1-c63a-4bf4-b51c-4303e5316410.0" configVersion="3805e689ab0b604fbf4cd2d622f75f9d00000000"/>
+		<Metadata name="Role.SampleRole" id="1a8db6ce-ec33-4400-aa22-940ccfcd529e" configVersion="0e3d075e90a0de409308f4f429d6fc2000000000"/>
+		<Metadata name="Role.SampleRole.Rights" id="1a8db6ce-ec33-4400-aa22-940ccfcd529e.0" configVersion="dedb2e615742a047a6ecc91701189fdb00000000"/>
+		<Metadata name="Subsystem.SampleSubsystem" id="d6568261-b0ce-4d46-ab1e-a7c594c2bdc1" configVersion="4f45771232a606409ff544d4c99ccc5a00000000"/>
+	</ConfigVersions>
+</ConfigDumpInfo>

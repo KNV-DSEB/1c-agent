@@ -38,7 +38,8 @@ def main() -> None:
             if p.name == "README.md":
                 continue
             shutil.rmtree(p) if p.is_dir() else p.unlink()
-    shutil.copytree(mc.SAMPLES, mc.SRC, dirs_exist_ok=True)
+    # ConfigDumpInfo.xml của mẫu còn tên Sample*; src/cf không giữ file này (.gitignore, dump-config.ps1)
+    shutil.copytree(mc.SAMPLES, mc.SRC, dirs_exist_ok=True, ignore=shutil.ignore_patterns("ConfigDumpInfo.xml"))
 
     old_cfg = mc.config_name(mc.SRC) or "SampleConfig"
     # đổi tên cấu hình ở mọi nơi
