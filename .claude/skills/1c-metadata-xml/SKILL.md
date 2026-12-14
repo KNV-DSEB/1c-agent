@@ -48,6 +48,7 @@ Tên thư mục và tag chính xác phải lấy theo `reference/samples/cf` c�
    từ một thuộc tính mẫu có cùng loại.
 7. Tham chiếu tới đối tượng chưa tồn tại → lỗi nạp. Tạo đối tượng được tham chiếu trước.
 8. Không sửa `reference/samples/`. Không để lại tham chiếu `Sample*` trong `src/cf` (check_solution báo).
+9. Tabular section: `<LineNumberLength>` phải bằng **5** khi CompatibilityMode ≤ 8.3.26 (mẫu 8.3.27 ghi 9 → LoadConfigFromFiles báo lỗi).
 
 ## Công cụ
 

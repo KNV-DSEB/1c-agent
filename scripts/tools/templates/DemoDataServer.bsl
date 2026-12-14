@@ -141,6 +141,41 @@ Function WriteFails(Object, WriteMode = Undefined)
 	
 EndFunction
 
+// Như WriteFails, nhưng chỉ True khi ghi bị từ chối VÀ thông báo/lỗi chứa ExpectedText.
+// Ghi bị hủy qua Cancel (không ném ngoại lệ) cũng tính là bị từ chối.
+Function WriteFailsWith(Object, WriteMode, ExpectedText)
+	
+	GetUserMessages(True); // xóa thông báo còn tồn từ kiểm tra trước
+	Failed = False;
+	ErrorText = "";
+	WasNew = Object.IsNew();
+	BeginTransaction();
+	Try
+		If WriteMode = Undefined Then
+			Object.Write();
+		Else
+			Object.Write(WriteMode);
+		EndIf;
+		If WasNew And Object.IsNew() Then
+			Failed = True;
+		EndIf;
+	Except
+		Failed = True;
+		ErrorText = ErrorDescription();
+	EndTry;
+	If TransactionActive() Then
+		RollbackTransaction();
+	EndIf;
+	Found = StrFind(ErrorText, ExpectedText) > 0;
+	For Each UserMessage In GetUserMessages(True) Do
+		If StrFind(UserMessage.Text, ExpectedText) > 0 Then
+			Found = True;
+		EndIf;
+	EndDo;
+	Return Failed And Found;
+	
+EndFunction
+
 // Các kiểm tra tự động của giải pháp; mỗi task thêm kiểm vào đây. Kết quả vào file đếm.
 Procedure RunChecks(Text)
 	

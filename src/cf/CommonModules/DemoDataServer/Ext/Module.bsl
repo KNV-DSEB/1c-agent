@@ -59,9 +59,154 @@ EndProcedure
 // Catalog: mỗi Catalog tối thiểu 05 phần tử (mục 5.5). Viết tìm-hoặc-tạo để chạy lại không nhân đôi.
 Procedure FillCatalogs()
 	
-	// TODO (data-seeder): thêm dữ liệu theo data/seed/*.csv
+	For Each Name In StrSplit("Ban giám đốc;Kinh doanh;Kỹ thuật;Kho;Kế toán;Hành chính – IT", ";") Do
+		FindOrCreate(Catalogs.Departments, Name);
+	EndDo;
+	For Each Name In StrSplit("cái;bộ;chiếc;mét;lõi;lần", ";") Do
+		FindOrCreate(Catalogs.Units, Name);
+	EndDo;
+	For Each Name In StrSplit("Công ty CP Thiết bị Lọc Nước Á Đông;Công ty TNHH Màng Lọc Việt;"
+		+ "Công ty TNHH Vật tư Đường ống Bắc Bộ;Công ty CP Lõi Lọc Sao Mai;"
+		+ "Công ty TNHH Nhập khẩu Thiết bị Nước Hoàn Cầu", ";") Do
+		SupplierRef(Name);
+	EndDo;
+	FillEmployees();
+	FillItems();
 	
 EndProcedure
+
+// Nhân viên: Description | Bộ phận | Chức danh | UserName (khớp tài khoản infobase).
+Procedure FillEmployees()
+	
+	Rows = New Array;
+	Rows.Add("Trần Minh Đức|Ban giám đốc|Giám đốc|GiamDoc");
+	Rows.Add("Lê Thu Hà|Kinh doanh|Trưởng phòng kinh doanh|");
+	Rows.Add("Phạm Quốc Bảo|Kinh doanh|NV kinh doanh dự án|");
+	Rows.Add("Nguyễn Thị Lan|Kinh doanh|NV kinh doanh – CSKH|KinhDoanh");
+	Rows.Add("Vũ Đình Khôi|Kỹ thuật|Trưởng kỹ thuật|TruongKyThuat");
+	Rows.Add("Đỗ Văn Nam|Kỹ thuật|Kỹ thuật viên|KyThuatVien");
+	Rows.Add("Hoàng Văn Tùng|Kỹ thuật|Kỹ thuật viên|");
+	Rows.Add("Bùi Thị Mai|Kho|Thủ kho|ThuKho");
+	Rows.Add("Đặng Thu Trang|Kế toán|Kế toán công nợ|KeToan");
+	For Each RowText In Rows Do
+		Parts = StrSplit(RowText, "|", True);
+		Fields = New Structure;
+		Fields.Insert("Department", FindOrCreate(Catalogs.Departments, Parts[1]));
+		Fields.Insert("Position", Parts[2]);
+		Fields.Insert("UserName", Parts[3]);
+		FindOrCreate(Catalogs.Employees, Parts[0], Fields);
+	EndDo;
+	
+EndProcedure
+
+// Hàng hóa: nhóm, rồi lõi lọc (trước), rồi máy kèm cấu hình lõi. Giá nằm ở ItemPrices, không ở đây.
+Procedure FillItems()
+	
+	Groups = New Map;
+	For Each Name In StrSplit("Lõi lọc;Máy gia đình;Máy bán công nghiệp;Vật tư;Dịch vụ", ";") Do
+		Groups.Insert(Name, FindOrCreate(Catalogs.Items, Name, Undefined, True));
+	EndDo;
+	
+	// Nhóm | Mặt hàng | Loại | ĐVT | Cấu hình lõi (viết tắt lõi + chu kỳ tháng)
+	Rows = New Array;
+	Rows.Add("Lõi lọc|Lõi PP 5 micron|Filter|lõi|");
+	Rows.Add("Lõi lọc|Lõi than hoạt tính GAC|Filter|lõi|");
+	Rows.Add("Lõi lọc|Lõi than nén CTO|Filter|lõi|");
+	Rows.Add("Lõi lọc|Màng RO 100 GPD|Filter|lõi|");
+	Rows.Add("Lõi lọc|Lõi khoáng đá|Filter|lõi|");
+	Rows.Add("Lõi lọc|Màng UF công nghiệp|Filter|lõi|");
+	Rows.Add("Vật tư|Ống PE 6 mm|Material|mét|");
+	Rows.Add("Vật tư|Van khóa nước 21|Material|chiếc|");
+	Rows.Add("Vật tư|Bộ đường ống inox lắp đặt|Material|bộ|");
+	Rows.Add("Vật tư|Bình áp 11 lít|Material|chiếc|");
+	Rows.Add("Dịch vụ|Lắp đặt máy gia đình|Service|lần|");
+	Rows.Add("Dịch vụ|Lắp đặt hệ thống công nghiệp|Service|lần|");
+	Rows.Add("Dịch vụ|Công thay lõi|Service|lần|");
+	Rows.Add("Dịch vụ|Vệ sinh màng RO|Service|lần|");
+	Rows.Add("Dịch vụ|Kiểm tra chỉ số TDS|Service|lần|");
+	Rows.Add("Máy gia đình|Máy lọc RO 9 lõi gia đình|Equipment|cái|PP 3, GAC 6, CTO 6, RO 24, Khoáng 12");
+	Rows.Add("Máy gia đình|Máy lọc RO 10 lõi nóng lạnh|Equipment|cái|PP 3, GAC 6, CTO 6, RO 24, Khoáng 12");
+	Rows.Add("Máy gia đình|Máy lọc RO 8 lõi để gầm|Equipment|cái|PP 3, CTO 6, RO 24, Khoáng 12");
+	Rows.Add("Máy bán công nghiệp|Máy lọc RO bán công nghiệp 50 L/h|Equipment|cái|PP 3, GAC 6, RO 24");
+	Rows.Add("Máy bán công nghiệp|Hệ thống lọc tổng đầu nguồn 1 m³/h|Equipment|bộ|PP 3, GAC 6, UF 12");
+	
+	FilterNames = New Map;
+	FilterNames.Insert("PP", "Lõi PP 5 micron");
+	FilterNames.Insert("GAC", "Lõi than hoạt tính GAC");
+	FilterNames.Insert("CTO", "Lõi than nén CTO");
+	FilterNames.Insert("RO", "Màng RO 100 GPD");
+	FilterNames.Insert("Khoáng", "Lõi khoáng đá");
+	FilterNames.Insert("UF", "Màng UF công nghiệp");
+	
+	For Each RowText In Rows Do
+		Parts = StrSplit(RowText, "|", True);
+		If Not Catalogs.Items.FindByDescription(Parts[1], True).IsEmpty() Then
+			Continue;
+		EndIf;
+		Item = Catalogs.Items.CreateItem();
+		Item.Description = Parts[1];
+		Item.Parent = Groups[Parts[0]];
+		Item.ItemType = Enums.ItemTypes[Parts[2]];
+		Item.Unit = FindOrCreate(Catalogs.Units, Parts[3]);
+		For Each Entry In StrSplit(Parts[4], ",", False) Do
+			Pair = StrSplit(TrimAll(Entry), " ", False);
+			Row = Item.FilterConfig.Add();
+			Row.Filter = ItemRef(FilterNames[Pair[0]]);
+			Row.CycleMonths = Number(Pair[1]);
+		EndDo;
+		Item.Write();
+	EndDo;
+	
+EndProcedure
+
+// Tìm theo Description, chưa có thì tạo (Fields: Structure thuộc tính điền khi tạo mới).
+Function FindOrCreate(Manager, Description, Fields = Undefined, IsFolder = False)
+	
+	Ref = Manager.FindByDescription(Description, True);
+	If Not Ref.IsEmpty() Then
+		Return Ref;
+	EndIf;
+	Object = ?(IsFolder, Manager.CreateFolder(), Manager.CreateItem());
+	Object.Description = Description;
+	If Fields <> Undefined Then
+		FillPropertyValues(Object, Fields);
+	EndIf;
+	Object.Write();
+	Return Object.Ref;
+	
+EndFunction
+
+// Hàng hóa theo tên; chưa có thì tạo phần tử trơn (seed tạo đủ thuộc tính trước nên chỉ dùng để tra).
+Function ItemRef(Description)
+	
+	Return FindOrCreate(Catalogs.Items, Description);
+	
+EndFunction
+
+// Nhân viên theo họ tên (tìm-hoặc-tạo).
+Function EmployeeRef(Description)
+	
+	Return FindOrCreate(Catalogs.Employees, Description);
+	
+EndFunction
+
+// Nhà cung cấp theo tên (tìm-hoặc-tạo).
+Function SupplierRef(Description)
+	
+	Return FindOrCreate(Catalogs.Suppliers, Description);
+	
+EndFunction
+
+// Máy lọc mới chưa ghi, chưa có cấu hình lõi: dùng cho kiểm tra ghi bị từ chối.
+Function NewEquipment(Description)
+	
+	Item = Catalogs.Items.CreateItem();
+	Item.Description = Description;
+	Item.Parent = FindOrCreate(Catalogs.Items, "Máy gia đình", Undefined, True);
+	Item.ItemType = Enums.ItemTypes.Equipment;
+	Return Item;
+	
+EndFunction
 
 // Information register: giá, định mức, trạng thái theo thời gian.
 Procedure FillInformationRegisters()
@@ -141,10 +286,59 @@ Function WriteFails(Object, WriteMode = Undefined)
 	
 EndFunction
 
+// Như WriteFails, nhưng chỉ True khi ghi bị từ chối VÀ thông báo/lỗi chứa ExpectedText.
+// Ghi bị hủy qua Cancel (không ném ngoại lệ) cũng tính là bị từ chối.
+Function WriteFailsWith(Object, WriteMode, ExpectedText)
+	
+	GetUserMessages(True); // xóa thông báo còn tồn từ kiểm tra trước
+	Failed = False;
+	ErrorText = "";
+	WasNew = Object.IsNew();
+	BeginTransaction();
+	Try
+		If WriteMode = Undefined Then
+			Object.Write();
+		Else
+			Object.Write(WriteMode);
+		EndIf;
+		If WasNew And Object.IsNew() Then
+			Failed = True;
+		EndIf;
+	Except
+		Failed = True;
+		ErrorText = ErrorDescription();
+	EndTry;
+	If TransactionActive() Then
+		RollbackTransaction();
+	EndIf;
+	Found = StrFind(ErrorText, ExpectedText) > 0;
+	For Each UserMessage In GetUserMessages(True) Do
+		If StrFind(UserMessage.Text, ExpectedText) > 0 Then
+			Found = True;
+		EndIf;
+	EndDo;
+	Return Failed And Found;
+	
+EndFunction
+
 // Các kiểm tra tự động của giải pháp; mỗi task thêm kiểm vào đây. Kết quả vào file đếm.
 Procedure RunChecks(Text)
 	
 	AddCheck(Text, "Smoke", True);
+	
+	// Items: máy lọc phải có cấu hình lõi, không lặp lõi; tên dài không bị cắt
+	Equipment = NewEquipment("Kiểm tra: máy không có lõi");
+	AddCheck(Text, "Items_NoConfig", WriteFailsWith(Equipment, Undefined, "ít nhất một lõi"));
+	Equipment = NewEquipment("Kiểm tra: máy lặp lõi");
+	FilterPP = ItemRef("Lõi PP 5 micron");
+	For Counter = 1 To 2 Do
+		Row = Equipment.FilterConfig.Add();
+		Row.Filter = FilterPP;
+		Row.CycleMonths = 3;
+	EndDo;
+	AddCheck(Text, "Items_DupFilter", WriteFailsWith(Equipment, Undefined, "bị lặp"));
+	AddCheck(Text, "Items_LongName",
+		Not Catalogs.Items.FindByDescription("Hệ thống lọc tổng đầu nguồn 1 m³/h").IsEmpty());
 	
 EndProcedure
 

@@ -246,8 +246,16 @@
 		<ChildObjects>
 			<Language>English</Language>
 			<Language>Vietnamese</Language>
+			<Subsystem>Warehouse</Subsystem>
+			<Subsystem>Management</Subsystem>
 			<Role>FullRights</Role>
 			<CommonModule>DemoDataServer</CommonModule>
+			<Catalog>Items</Catalog>
+			<Catalog>Units</Catalog>
+			<Catalog>Departments</Catalog>
+			<Catalog>Employees</Catalog>
+			<Catalog>Suppliers</Catalog>
+			<Enum>ItemTypes</Enum>
 		</ChildObjects>
 	</Configuration>
 </MetaDataObject>

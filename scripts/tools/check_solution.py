@@ -169,11 +169,15 @@ def check_counts(path: Path, objs: list[tuple[str, str]]) -> None:
     checks_pass = 0
     for line in text.splitlines():
         parts = line.split("\t")
-        if parts[0] == "Check" and len(parts) >= 3:
-            if parts[2].strip() == "FAIL":
-                err(f"Tự kiểm {parts[1]} FAIL")
-            elif parts[2].strip() == "PASS":
+        if parts[0] == "Check":
+            status = parts[2].strip() if len(parts) >= 3 else ""
+            name = parts[1] if len(parts) >= 2 else "?"
+            if status == "FAIL":
+                err(f"Tự kiểm {name} FAIL")
+            elif status == "PASS":
                 checks_pass += 1
+            else:
+                err(f"Tự kiểm {name}: trạng thái lạ")
             continue
         if parts[0] == "User" and len(parts) >= 4:
             users += 1
