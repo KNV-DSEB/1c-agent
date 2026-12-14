@@ -166,8 +166,15 @@ def check_counts(path: Path, objs: list[tuple[str, str]]) -> None:
     text = raw.decode("utf-8-sig", errors="replace")
     roles_with_user = set()
     users = 0
+    checks_pass = 0
     for line in text.splitlines():
         parts = line.split("\t")
+        if parts[0] == "Check" and len(parts) >= 3:
+            if parts[2].strip() == "FAIL":
+                err(f"Tự kiểm {parts[1]} FAIL")
+            elif parts[2].strip() == "PASS":
+                checks_pass += 1
+            continue
         if parts[0] == "User" and len(parts) >= 4:
             users += 1
             roles_with_user.update(r for r in parts[2].split(",") if r)
@@ -187,7 +194,7 @@ def check_counts(path: Path, objs: list[tuple[str, str]]) -> None:
     for t, n in objs:
         if t == "Role" and n not in roles_with_user:
             err(f"Mục 5.4: vai trò {n} chưa có tài khoản người dùng nào")
-    ok.append(f"Dữ liệu mẫu: đã đọc {path.name}, {users} user")
+    ok.append(f"Dữ liệu mẫu: đã đọc {path.name}, {users} user, {checks_pass} tự kiểm PASS")
 
 
 def main() -> None:

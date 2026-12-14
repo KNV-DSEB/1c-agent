@@ -35,6 +35,8 @@ Procedure WriteRecordCounts(FilePath) Export
 			?(User.PasswordIsSet, "HAS_PASSWORD", "NO_PASSWORD")));
 	EndDo;
 	
+	RunChecks(Text);
+	
 	Text.Write(FilePath, TextEncoding.UTF8);
 	
 EndProcedure
@@ -83,7 +85,13 @@ Procedure CreateUsers()
 	
 EndProcedure
 
-Procedure CreateUser(Name, FullName, RoleName)
+// Tạo hoặc cập nhật tài khoản không mật khẩu.
+//
+// Parameters:
+//  Name - String - tên đăng nhập.
+//  FullName - String - tên đầy đủ.
+//  RoleNames - String - tên các vai trò, phân cách bằng ";" (như data/seed/users.csv).
+Procedure CreateUser(Name, FullName, RoleNames)
 	
 	User = InfoBaseUsers.FindByName(Name);
 	If User = Undefined Then
@@ -94,8 +102,49 @@ Procedure CreateUser(Name, FullName, RoleName)
 	User.StandardAuthentication = True;
 	User.ShowInList = True;
 	User.Roles.Clear();
-	User.Roles.Add(Metadata.Roles.Find(RoleName));
+	For Each RoleName In StrSplit(RoleNames, ";", False) Do
+		Role = Metadata.Roles.Find(TrimAll(RoleName));
+		If Role = Undefined Then
+			Raise StrTemplate("Không tìm thấy vai trò %1 khi tạo user %2", RoleName, Name);
+		EndIf;
+		User.Roles.Add(Role);
+	EndDo;
 	User.Write();
+	
+EndProcedure
+
+// Thêm dòng kết quả tự kiểm: Check<TAB>Name<TAB>PASS|FAIL.
+Procedure AddCheck(Text, Name, Passed)
+	
+	Text.AddLine(StrTemplate("Check	%1	%2", Name, ?(Passed, "PASS", "FAIL")));
+	
+EndProcedure
+
+// Ghi thử trong giao dịch rồi luôn hủy. Trả về True nếu ghi bị từ chối (ngoại lệ).
+Function WriteFails(Object, WriteMode = Undefined)
+	
+	Failed = False;
+	BeginTransaction();
+	Try
+		If WriteMode = Undefined Then
+			Object.Write();
+		Else
+			Object.Write(WriteMode);
+		EndIf;
+	Except
+		Failed = True;
+	EndTry;
+	If TransactionActive() Then
+		RollbackTransaction();
+	EndIf;
+	Return Failed;
+	
+EndFunction
+
+// Các kiểm tra tự động của giải pháp; mỗi task thêm kiểm vào đây. Kết quả vào file đếm.
+Procedure RunChecks(Text)
+	
+	AddCheck(Text, "Smoke", True);
 	
 EndProcedure
 
