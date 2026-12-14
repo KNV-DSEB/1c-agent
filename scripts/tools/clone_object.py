@@ -57,6 +57,7 @@ def clone(md_type: str, sample: str, name: str, synonym: str | None, src_cf: Pat
     rename = mc.word_re(sample)
     src_cfg, dest_cfg = mc.config_name(src_cf), mc.config_name(dest_cf)
     cfg_rename = mc.word_re(f"Configuration.{src_cfg}") if src_cfg and dest_cfg and src_cfg != dest_cfg else None
+    compat_low = mc.compat_below_8_3_27(dest_cf)
     written = []
     for f, (text, bom) in texts.items():
         rel = f.relative_to(src_cf)
@@ -66,6 +67,8 @@ def clone(md_type: str, sample: str, name: str, synonym: str | None, src_cf: Pat
         text = rename.sub(name, text)
         if cfg_rename:
             text = cfg_rename.sub(f"Configuration.{dest_cfg}", text)
+        if compat_low:  # mẫu 8.3.27 ghi 9; compat < 8.3.27 chỉ nhận 5
+            text = re.sub(r"<LineNumberLength>\d+</LineNumberLength>", "<LineNumberLength>5</LineNumberLength>", text)
         if f == src_main and md_type == "Subsystem":
             text = re.sub(r"<Content>.*?</Content>", "<Content/>", text, flags=re.S)
         if f == src_main and synonym:

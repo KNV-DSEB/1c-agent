@@ -201,4 +201,13 @@ def config_name(cf: Path) -> str | None:
     return m.group(1).strip() if m else None
 
 
+def compat_below_8_3_27(cf: Path) -> bool:
+    """True khi CompatibilityMode của cấu hình thấp hơn Version8_3_27 (khi đó LineNumberLength phải là 5)."""
+    p = cf / "Configuration.xml"
+    if not p.exists():
+        return False
+    m = re.search(r"<CompatibilityMode>Version8_3_(\d+)</CompatibilityMode>", read_text(p)[0])
+    return bool(m) and int(m.group(1)) < 27
+
+
 RIGHTS_OBJ_RE = re.compile(r"[ \t]*<object>\s*<name>(?P<n>[^<]+)</name>.*?</object>\r*\n?", re.S)

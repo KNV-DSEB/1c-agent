@@ -59,6 +59,15 @@ def check_uuids(cf: Path) -> None:
         ok.append(f"Không có UUID trùng ({len(seen)} UUID)")
 
 
+def check_line_number_length(cf: Path) -> None:
+    if not mc.compat_below_8_3_27(cf):
+        return
+    for f in cf.rglob("*.xml"):
+        for m in re.finditer(r"<LineNumberLength>(\d+)</LineNumberLength>", mc.read_text(f)[0]):
+            if m.group(1) != "5":
+                err(f"{f.relative_to(cf)}: LineNumberLength={m.group(1)}, compat < 8.3.27 chỉ nhận 5")
+
+
 def check_leftovers(cf: Path) -> None:
     hits = defaultdict(set)
     for f in cf.rglob("*"):
@@ -214,6 +223,7 @@ def main() -> None:
     check_structure(cf, objs)
     check_uuids(cf)
     check_leftovers(cf)
+    check_line_number_length(cf)
     check_requirements(cf, objs)
     check_reports_plan(mc.ROOT)
     check_counts(Path(a.counts), objs)
