@@ -5,6 +5,8 @@ Tên quyền được kiểm tra với khuôn của Role FullRights trong mẫu,
   python scripts/tools/set_role_rights.py --role Accountant --object Document.TuitionInvoice --rights Read,View,Insert,Update,Posting,InteractivePosting
   python scripts/tools/set_role_rights.py --role Accountant --object Catalog.Students --rights Read,View
   python scripts/tools/set_role_rights.py --role Accountant --list-rights Document
+  python scripts/tools/set_role_rights.py --role Accountant --object Configuration --rights ThinClient,Output,SaveUserData
+  python scripts/tools/set_role_rights.py --role Accountant --list-rights Configuration   # quyền cấp cấu hình
   python scripts/tools/set_role_rights.py --role Accountant --reset     # xóa mọi quyền đối tượng (giữ quyền cấp cấu hình)
 """
 from __future__ import annotations
@@ -24,7 +26,7 @@ RIGHT_RE = re.compile(r"[ \t]*<right>\s*<name>(?P<n>[^<]+)</name>\s*<value>(?P<v
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--role", required=True)
-    ap.add_argument("--object", help="Ví dụ Catalog.Students")
+    ap.add_argument("--object", help="Ví dụ Catalog.Students; Configuration = quyền cấp cấu hình")
     ap.add_argument("--rights", help="Danh sách quyền, phân cách bằng dấu phẩy")
     ap.add_argument("--list-rights", metavar="TYPE", help="In các quyền hợp lệ của một loại đối tượng")
     ap.add_argument("--reset", action="store_true")
@@ -56,7 +58,11 @@ def main() -> None:
     tpl = templates.get(md_type)
     if not tpl:
         raise SystemExit(f"Mẫu FullRights không có khuôn cho loại {md_type}")
-    if (md_type, a.object.split(".", 1)[1]) not in mc.config_child_objects(mc.SRC):
+    if a.object == "Configuration":
+        a.object = f"Configuration.{mc.config_name(mc.SRC)}"  # khối quyền cấp cấu hình mang tên cấu hình
+    elif md_type == "Configuration" or "." not in a.object:
+        raise SystemExit(f"Tên đối tượng '{a.object}' không hợp lệ; quyền cấp cấu hình dùng --object Configuration")
+    elif (md_type, a.object.split(".", 1)[1]) not in mc.config_child_objects(mc.SRC):
         raise SystemExit(f"{a.object} chưa khai báo trong src/cf/Configuration.xml")
     valid = [m.group("n") for m in RIGHT_RE.finditer(tpl)]
     wanted = [r.strip() for r in a.rights.split(",") if r.strip()]

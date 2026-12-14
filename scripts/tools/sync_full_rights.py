@@ -16,7 +16,7 @@ import md_common as mc  # noqa: E402
 
 
 def rights_templates(role: str = "FullRights") -> dict[str, str]:
-    """{Loại: khối <object> mẫu với tên đối tượng mẫu thay bằng {NAME}}"""
+    """{Loại: khối <object> mẫu với tên đối tượng mẫu thay bằng {NAME}}; loại "Configuration" là quyền cấp cấu hình"""
     path = mc.SAMPLES / "Roles" / role / "Ext" / "Rights.xml"
     if not path.exists():
         raise SystemExit(f"Không thấy {path}. Mẫu cần có Role {role} tích toàn bộ quyền.")
@@ -28,7 +28,7 @@ def rights_templates(role: str = "FullRights") -> dict[str, str]:
         if len(parts) != 2:
             continue  # bỏ quyền cấp thuộc tính/bảng con
         md_type, name = parts
-        if md_type == "Configuration" or md_type in out:
+        if md_type in out:
             continue
         out[md_type] = m.group(0).replace(f"<name>{full}</name>", "<name>{NAME}</name>", 1)
     return out

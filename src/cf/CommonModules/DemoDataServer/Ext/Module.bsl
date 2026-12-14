@@ -35,12 +35,92 @@ Procedure WriteRecordCounts(FilePath) Export
 			?(User.PasswordIsSet, "HAS_PASSWORD", "NO_PASSWORD")));
 	EndDo;
 	
-	RunChecks(Text);
+	SelfCheckServer.RunChecks(Text);
 	
 	Text.Write(FilePath, TextEncoding.UTF8);
 	
 EndProcedure
 
+// Hàng hóa theo tên; chưa có thì tạo phần tử trơn (seed tạo đủ thuộc tính trước nên chỉ dùng để tra).
+Function ItemRef(Description) Export
+	
+	Return FindOrCreate(Catalogs.Items, Description);
+	
+EndFunction
+
+// Nhân viên theo họ tên (tìm-hoặc-tạo).
+Function EmployeeRef(Description) Export
+	
+	Return FindOrCreate(Catalogs.Employees, Description);
+	
+EndFunction
+
+// Nhà cung cấp theo tên (tìm-hoặc-tạo).
+Function SupplierRef(Description) Export
+	
+	Return FindOrCreate(Catalogs.Suppliers, Description);
+	
+EndFunction
+
+// Máy lọc mới chưa ghi, chưa có cấu hình lõi: dùng cho kiểm tra ghi bị từ chối.
+Function NewEquipment(Description) Export
+	
+	Item = Catalogs.Items.CreateItem();
+	Item.Description = Description;
+	Item.Parent = FindOrCreate(Catalogs.Items, "Máy gia đình", Undefined, True);
+	Item.ItemType = Enums.ItemTypes.Equipment;
+	Return Item;
+	
+EndFunction
+
+// Giá bán của mặt hàng tại ngày (seed-plan "Items và giá"): đợt 1 từ 01/06/2026, đợt 2 từ 01/11/2026.
+// Nguồn duy nhất của giá mẫu; nạp ItemPrices cũng dùng hàm này.
+Function SalePrice(ItemDescription, OnDate) Export
+	
+	Rows = New Array;
+	Rows.Add("Lõi PP 5 micron|120000|130000");
+	Rows.Add("Lõi than hoạt tính GAC|180000|190000");
+	Rows.Add("Lõi than nén CTO|200000|210000");
+	Rows.Add("Màng RO 100 GPD|850000|890000");
+	Rows.Add("Lõi khoáng đá|250000|250000");
+	Rows.Add("Màng UF công nghiệp|1500000|1600000");
+	Rows.Add("Máy lọc RO 9 lõi gia đình|7900000|8200000");
+	Rows.Add("Máy lọc RO 10 lõi nóng lạnh|11500000|11900000");
+	Rows.Add("Máy lọc RO 8 lõi để gầm|6500000|6700000");
+	Rows.Add("Máy lọc RO bán công nghiệp 50 L/h|28000000|29000000");
+	Rows.Add("Hệ thống lọc tổng đầu nguồn 1 m³/h|45000000|46500000");
+	Rows.Add("Ống PE 6 mm|15000|15000");
+	Rows.Add("Van khóa nước 21|50000|50000");
+	Rows.Add("Bộ đường ống inox lắp đặt|1200000|1250000");
+	Rows.Add("Bình áp 11 lít|450000|450000");
+	Rows.Add("Lắp đặt máy gia đình|300000|300000");
+	Rows.Add("Lắp đặt hệ thống công nghiệp|3000000|3000000");
+	Rows.Add("Công thay lõi|100000|100000");
+	Rows.Add("Vệ sinh màng RO|200000|200000");
+	Rows.Add("Kiểm tra chỉ số TDS|50000|50000");
+	For Each RowText In Rows Do
+		Parts = StrSplit(RowText, "|");
+		If Parts[0] = ItemDescription Then
+			Return Number(?(OnDate >= Date(2026, 11, 1), Parts[2], Parts[1]));
+		EndIf;
+	EndDo;
+	Raise StrTemplate("Không có giá bán của mặt hàng %1", ItemDescription);
+	
+EndFunction
+
+// Phiếu nhập một dòng, chưa ghi: dùng cho kiểm tra ghi bị từ chối.
+Function NewReceipt(ItemDescription, Quantity) Export
+	
+	Doc = Documents.GoodsReceipt.CreateDocument();
+	Doc.Date = Date(2026, 12, 3, 8, 0, 0);
+	Doc.Supplier = SupplierRef("Công ty CP Lõi Lọc Sao Mai");
+	Row = Doc.Goods.Add();
+	Row.Item = ItemRef(ItemDescription);
+	Row.Quantity = Quantity;
+	Row.Price = 1000;
+	Return Doc;
+	
+EndFunction
 #EndRegion
 
 #Region Private
@@ -176,38 +256,6 @@ Function FindOrCreate(Manager, Description, Fields = Undefined, IsFolder = False
 	
 EndFunction
 
-// Hàng hóa theo tên; chưa có thì tạo phần tử trơn (seed tạo đủ thuộc tính trước nên chỉ dùng để tra).
-Function ItemRef(Description)
-	
-	Return FindOrCreate(Catalogs.Items, Description);
-	
-EndFunction
-
-// Nhân viên theo họ tên (tìm-hoặc-tạo).
-Function EmployeeRef(Description)
-	
-	Return FindOrCreate(Catalogs.Employees, Description);
-	
-EndFunction
-
-// Nhà cung cấp theo tên (tìm-hoặc-tạo).
-Function SupplierRef(Description)
-	
-	Return FindOrCreate(Catalogs.Suppliers, Description);
-	
-EndFunction
-
-// Máy lọc mới chưa ghi, chưa có cấu hình lõi: dùng cho kiểm tra ghi bị từ chối.
-Function NewEquipment(Description)
-	
-	Item = Catalogs.Items.CreateItem();
-	Item.Description = Description;
-	Item.Parent = FindOrCreate(Catalogs.Items, "Máy gia đình", Undefined, True);
-	Item.ItemType = Enums.ItemTypes.Equipment;
-	Return Item;
-	
-EndFunction
-
 // Information register: giá, định mức, trạng thái theo thời gian.
 Procedure FillInformationRegisters()
 	
@@ -263,71 +311,6 @@ Procedure FillGoodsReceipts()
 	
 EndProcedure
 
-// Giá bán của mặt hàng tại ngày (seed-plan "Items và giá"): đợt 1 từ 01/06/2026, đợt 2 từ 01/11/2026.
-// Nguồn duy nhất của giá mẫu; nạp ItemPrices cũng dùng hàm này.
-Function SalePrice(ItemDescription, OnDate)
-	
-	Rows = New Array;
-	Rows.Add("Lõi PP 5 micron|120000|130000");
-	Rows.Add("Lõi than hoạt tính GAC|180000|190000");
-	Rows.Add("Lõi than nén CTO|200000|210000");
-	Rows.Add("Màng RO 100 GPD|850000|890000");
-	Rows.Add("Lõi khoáng đá|250000|250000");
-	Rows.Add("Màng UF công nghiệp|1500000|1600000");
-	Rows.Add("Máy lọc RO 9 lõi gia đình|7900000|8200000");
-	Rows.Add("Máy lọc RO 10 lõi nóng lạnh|11500000|11900000");
-	Rows.Add("Máy lọc RO 8 lõi để gầm|6500000|6700000");
-	Rows.Add("Máy lọc RO bán công nghiệp 50 L/h|28000000|29000000");
-	Rows.Add("Hệ thống lọc tổng đầu nguồn 1 m³/h|45000000|46500000");
-	Rows.Add("Ống PE 6 mm|15000|15000");
-	Rows.Add("Van khóa nước 21|50000|50000");
-	Rows.Add("Bộ đường ống inox lắp đặt|1200000|1250000");
-	Rows.Add("Bình áp 11 lít|450000|450000");
-	Rows.Add("Lắp đặt máy gia đình|300000|300000");
-	Rows.Add("Lắp đặt hệ thống công nghiệp|3000000|3000000");
-	Rows.Add("Công thay lõi|100000|100000");
-	Rows.Add("Vệ sinh màng RO|200000|200000");
-	Rows.Add("Kiểm tra chỉ số TDS|50000|50000");
-	For Each RowText In Rows Do
-		Parts = StrSplit(RowText, "|");
-		If Parts[0] = ItemDescription Then
-			Return Number(?(OnDate >= Date(2026, 11, 1), Parts[2], Parts[1]));
-		EndIf;
-	EndDo;
-	Raise StrTemplate("Không có giá bán của mặt hàng %1", ItemDescription);
-	
-EndFunction
-
-// Số dư tồn kho hiện tại của mặt hàng (đọc từ bảng ảo Balance).
-Function StockQuantity(ItemDescription)
-	
-	Query = New Query;
-	Query.Text =
-	"SELECT
-	|	ISNULL(SUM(StockBalance.QuantityBalance), 0) AS Quantity
-	|FROM
-	|	AccumulationRegister.Stock.Balance(, Item = &Item) AS StockBalance";
-	Query.SetParameter("Item", ItemRef(ItemDescription));
-	Selection = Query.Execute().Select();
-	Selection.Next();
-	Return Selection.Quantity;
-	
-EndFunction
-
-// Phiếu nhập một dòng, chưa ghi: dùng cho kiểm tra ghi bị từ chối.
-Function NewReceipt(ItemDescription, Quantity)
-	
-	Doc = Documents.GoodsReceipt.CreateDocument();
-	Doc.Date = Date(2026, 12, 3, 8, 0, 0);
-	Doc.Supplier = SupplierRef("Công ty CP Lõi Lọc Sao Mai");
-	Row = Doc.Goods.Add();
-	Row.Item = ItemRef(ItemDescription);
-	Row.Quantity = Quantity;
-	Row.Price = 1000;
-	Return Doc;
-	
-EndFunction
-
 // Tài khoản không mật khẩu, mỗi vai trò ít nhất một tài khoản (mục 5.4). Admin tạo đầu tiên.
 Procedure CreateUsers()
 	
@@ -363,148 +346,6 @@ Procedure CreateUser(Name, FullName, RoleNames)
 		User.Roles.Add(Role);
 	EndDo;
 	User.Write();
-	
-EndProcedure
-
-// Thêm dòng kết quả tự kiểm: Check<TAB>Name<TAB>PASS|FAIL.
-Procedure AddCheck(Text, Name, Passed)
-	
-	Text.AddLine(StrTemplate("Check	%1	%2", Name, ?(Passed, "PASS", "FAIL")));
-	
-EndProcedure
-
-// Ghi thử trong giao dịch rồi luôn hủy. Trả về True nếu ghi bị từ chối (ngoại lệ).
-Function WriteFails(Object, WriteMode = Undefined)
-	
-	Failed = False;
-	BeginTransaction();
-	Try
-		If WriteMode = Undefined Then
-			Object.Write();
-		Else
-			Object.Write(WriteMode);
-		EndIf;
-	Except
-		Failed = True;
-	EndTry;
-	If TransactionActive() Then
-		RollbackTransaction();
-	EndIf;
-	Return Failed;
-	
-EndFunction
-
-// Như WriteFails, nhưng chỉ True khi ghi bị từ chối VÀ thông báo/lỗi chứa ExpectedText.
-// Ghi bị hủy qua Cancel (không ném ngoại lệ) cũng tính là bị từ chối.
-Function WriteFailsWith(Object, WriteMode, ExpectedText)
-	
-	GetUserMessages(True); // xóa thông báo còn tồn từ kiểm tra trước
-	Failed = False;
-	ErrorText = "";
-	WasNew = Object.IsNew();
-	BeginTransaction();
-	Try
-		If WriteMode = Undefined Then
-			Object.Write();
-		Else
-			Object.Write(WriteMode);
-		EndIf;
-		If WasNew And Object.IsNew() Then
-			Failed = True;
-		EndIf;
-	Except
-		Failed = True;
-		ErrorText = ErrorDescription();
-	EndTry;
-	If TransactionActive() Then
-		RollbackTransaction();
-	EndIf;
-	Found = StrFind(ErrorText, ExpectedText) > 0;
-	For Each UserMessage In GetUserMessages(True) Do
-		If StrFind(UserMessage.Text, ExpectedText) > 0 Then
-			Found = True;
-		EndIf;
-	EndDo;
-	Return Failed And Found;
-	
-EndFunction
-
-// Chạy SKD chính của báo cáo với cài đặt mặc định, trả về ValueTable (mỗi dòng là một bản ghi chi tiết).
-Function ReportTable(ReportName)
-	
-	Schema = Reports[ReportName].GetTemplate("MainDataCompositionSchema");
-	Composer = New DataCompositionTemplateComposer;
-	Template = Composer.Execute(Schema, Schema.DefaultSettings, , , Type("DataCompositionValueCollectionTemplateGenerator"));
-	Processor = New DataCompositionProcessor;
-	Processor.Initialize(Template);
-	Table = New ValueTable;
-	Output = New DataCompositionResultValueCollectionOutputProcessor;
-	Output.SetObject(Table);
-	Output.Output(Processor);
-	Return Table;
-	
-EndFunction
-
-// R2 chạy được: >= 15 mặt hàng không phải dịch vụ; "Lõi than nén CTO" tồn 0. Lỗi chạy báo ra file thay vì treo build.
-Function R2Runs(Text)
-	
-	Try
-		Table = ReportTable("StockAndFilterDemand");
-		CtoRow = Table.Find(ItemRef("Lõi than nén CTO"), "Item");
-		Return Table.Count() >= 15 And CtoRow <> Undefined And CtoRow.InStock = 0;
-	Except
-		Text.AddLine("Error" + Chars.Tab + "R2_Runs" + Chars.Tab
-			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
-		Return False;
-	EndTry;
-	
-EndFunction
-
-// Các kiểm tra tự động của giải pháp; mỗi task thêm kiểm vào đây. Kết quả vào file đếm.
-Procedure RunChecks(Text)
-	
-	AddCheck(Text, "Smoke", True);
-	
-	// Items: máy lọc phải có cấu hình lõi, không lặp lõi; tên dài không bị cắt
-	Equipment = NewEquipment("Kiểm tra: máy không có lõi");
-	AddCheck(Text, "Items_NoConfig", WriteFailsWith(Equipment, Undefined, "ít nhất một lõi"));
-	Equipment = NewEquipment("Kiểm tra: máy lặp lõi");
-	FilterPP = ItemRef("Lõi PP 5 micron");
-	For Counter = 1 To 2 Do
-		Row = Equipment.FilterConfig.Add();
-		Row.Filter = FilterPP;
-		Row.CycleMonths = 3;
-	EndDo;
-	AddCheck(Text, "Items_DupFilter", WriteFailsWith(Equipment, Undefined, "bị lặp"));
-	AddCheck(Text, "Items_LongName",
-		Not Catalogs.Items.FindByDescription("Hệ thống lọc tổng đầu nguồn 1 m³/h").IsEmpty());
-	
-	// GoodsReceipt: dịch vụ và số lượng 0 bị chặn; tồn kho theo seed-plan (CTO cố ý không nhập)
-	AddCheck(Text, "GR_ServiceRejected",
-		WriteFailsWith(NewReceipt("Lắp đặt máy gia đình", 1), DocumentWriteMode.Posting, "dịch vụ không nhập kho"));
-	AddCheck(Text, "GR_ZeroRejected",
-		WriteFailsWith(NewReceipt("Lõi PP 5 micron", 0), DocumentWriteMode.Posting, "phải lớn hơn 0"));
-	AddCheck(Text, "Stock_PP_110", StockQuantity("Lõi PP 5 micron") = 110);
-	AddCheck(Text, "Stock_CTO_0", StockQuantity("Lõi than nén CTO") = 0);
-	AddCheck(Text, "Stock_RO9_6", StockQuantity("Máy lọc RO 9 lõi gia đình") = 6);
-		
-		// R2: báo cáo tồn kho chạy được trên dữ liệu mẫu
-		AddCheck(Text, "R2_Runs", R2Runs(Text));
-	
-	// Roles: tài khoản không mật khẩu; Kho ghi sổ được phiếu nhập, Kế toán chỉ đọc
-	NoPassword = True;
-	For Each User In InfoBaseUsers.GetUsers() Do
-		If User.PasswordIsSet Then
-			NoPassword = False;
-		EndIf;
-	EndDo;
-	AddCheck(Text, "Roles_UsersNoPassword", NoPassword);
-	GoodsReceiptMeta = Metadata.Documents.GoodsReceipt;
-	AddCheck(Text, "Role_Warehouse_PostGR",
-		AccessRight("InteractivePosting", GoodsReceiptMeta, Metadata.Roles.Warehouse));
-	AddCheck(Text, "Role_Accountant_NoPostGR",
-		Not AccessRight("InteractivePosting", GoodsReceiptMeta, Metadata.Roles.Accountant)
-		And AccessRight("Read", GoodsReceiptMeta, Metadata.Roles.Accountant));
 	
 EndProcedure
 

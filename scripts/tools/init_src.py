@@ -1,7 +1,8 @@
 """Khởi tạo src/cf từ mẫu đã xuất (reference/samples/cf).
 
 - Chép toàn bộ mẫu sang src/cf, đổi tên cấu hình SampleConfig -> --name, đặt Synonym.
-- Tạo common module DemoDataServer (nạp dữ liệu mẫu, tạo user, đếm bản ghi) và module ứng dụng có hook build.
+- Tạo common module DemoDataServer (nạp dữ liệu mẫu, tạo user, đếm bản ghi), SelfCheckServer (khung tự kiểm,
+  chỉ Server) và module ứng dụng có hook build.
 - Xóa mọi đối tượng Sample* (giữ Language và Role FullRights), dọn tham chiếu trong Rights.xml, Subsystem, Configuration.xml.
 
   python scripts/tools/init_src.py --name EnglishCenter --synonym "Quản lý trung tâm Anh ngữ"
@@ -59,8 +60,16 @@ def main() -> None:
               quiet=True)
         mod = mc.SRC / "CommonModules" / "DemoDataServer" / "Ext" / "Module.bsl"
         mc.write_text(mod, crlf((TEMPLATES / "DemoDataServer.bsl").read_text(encoding="utf-8")))
+        # SelfCheckServer: chỉ gọi từ code máy chủ (DemoDataServer), không cần ServerCall
+        clone("CommonModule", "SampleCommonModule", "SelfCheckServer", "Tự kiểm (máy chủ)", mc.SAMPLES, mc.SRC,
+              quiet=True)
+        meta = mc.SRC / "CommonModules" / "SelfCheckServer.xml"
+        text, bom = mc.read_text(meta)
+        mc.write_text(meta, text.replace("<ServerCall>true</ServerCall>", "<ServerCall>false</ServerCall>"), bom)
+        mod = mc.SRC / "CommonModules" / "SelfCheckServer" / "Ext" / "Module.bsl"
+        mc.write_text(mod, crlf((TEMPLATES / "SelfCheckServer.bsl").read_text(encoding="utf-8")))
     else:
-        print("Cảnh báo: mẫu không có SampleCommonModule, chưa tạo được DemoDataServer.")
+        print("Cảnh báo: mẫu không có SampleCommonModule, chưa tạo được DemoDataServer và SelfCheckServer.")
     app = mc.SRC / "Ext" / "ManagedApplicationModule.bsl"
     if not app.exists() or "SeedDemoData" not in mc.read_text(app)[0]:
         mc.write_text(app, crlf((TEMPLATES / "ManagedApplicationModule.bsl").read_text(encoding="utf-8")))

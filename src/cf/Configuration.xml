@@ -257,6 +257,7 @@
 			<CommonModule>DemoDataServer</CommonModule>
 			<CommonModule>PostingServer</CommonModule>
 			<CommonModule>ServiceServer</CommonModule>
+			<CommonModule>SelfCheckServer</CommonModule>
 			<Catalog>Items</Catalog>
 			<Catalog>Units</Catalog>
 			<Catalog>Departments</Catalog>

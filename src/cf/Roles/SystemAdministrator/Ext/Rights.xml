@@ -38,11 +38,11 @@
 			<value>true</value>
 		</right>
 		<right>
-			<name>Output</name>
+			<name>SaveUserData</name>
 			<value>true</value>
 		</right>
 		<right>
-			<name>SaveUserData</name>
+			<name>Output</name>
 			<value>true</value>
 		</right>
 	</object>
