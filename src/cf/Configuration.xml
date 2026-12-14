@@ -293,6 +293,9 @@
 			<Report>StockAndFilterDemand</Report>
 			<Report>FilterDueEquipment</Report>
 			<Report>TechnicianSchedule</Report>
+			<Report>CustomerDebts</Report>
+			<Report>RevenueByStream</Report>
+			<Report>DebtAgingAndTopCustomers</Report>
 			<DataProcessor>SystemSettings</DataProcessor>
 			<InformationRegister>ItemPrices</InformationRegister>
 			<InformationRegister>FilterReplacements</InformationRegister>

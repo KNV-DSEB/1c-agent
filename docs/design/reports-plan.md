@@ -8,7 +8,7 @@
 | R1 | Thiết bị sắp đến hạn thay lõi | Tác nghiệp | `Sales`, `Technician`, `TechLead`, `Director` | Khách nào, máy nào, lõi nào quá hạn hoặc đến hạn trong số ngày cảnh báo, ở khu vực nào? | IR `FilterReplacements.SliceLast` + Constant `DueWarningDays` | `ReportDate`; lọc `ServiceArea` | Bảng nhóm Khu vực → Khách; tô đỏ `DaysLeft < 0` |
 | R2 | Tồn kho và nhu cầu lõi 30 ngày | Tác nghiệp | `Warehouse`, `Technician`, `TechLead`, `Director` | Kho còn bao nhiêu, 30 ngày tới cần bao nhiêu lõi, thiếu bao nhiêu? | AR `Stock.Balance` + IR `FilterReplacements.SliceLast` | `ReportDate` | Bảng; tô đỏ `Remaining < 0` |
 | R3 | Công nợ khách hàng theo chứng từ | Tác nghiệp | `Accountant`, `Sales`, `Director` | Khách nào còn nợ, nợ từ chứng từ nào, hạn khi nào, quá hạn bao nhiêu ngày? | AR `CustomerSettlements.Balance` | `ReportDate`; lọc `Manager` (nhân viên phụ trách), `Customer` | Bảng nhóm Khách → Chứng từ; tô đỏ `DaysOverdue > 0` |
-| R6 | Lịch bảo trì của kỹ thuật viên | Tác nghiệp | `Technician`, `TechLead`, `Warehouse`, `Director` | Ngày nào, kỹ thuật viên nào đi bảo trì khách nào, khu vực nào, cần soạn lõi gì? | Document `MaintenanceOrder` (Planned) | lọc `Technician`, `PlannedDate` | Bảng nhóm Ngày → Kỹ thuật viên; tô đỏ việc đã quá ngày hẹn mà chưa hoàn thành (trễ) |
+| R6 | Lịch bảo trì của kỹ thuật viên | Tác nghiệp | `Technician`, `TechLead`, `Warehouse`, `Director` | Ngày nào, kỹ thuật viên nào đi bảo trì khách nào, khu vực nào, cần soạn lõi gì? | Document `MaintenanceOrder` (Planned) | lọc `Technician` | Bảng nhóm Ngày → Kỹ thuật viên; tô đỏ việc đã quá ngày hẹn mà chưa hoàn thành (trễ) |
 | R4 | Doanh thu theo mảng theo tháng | Quản trị | `Director` | Doanh thu bán thiết bị, lắp đặt, bảo trì từng tháng thế nào, nhóm khách nào đóng góp nhiều? | AR `Sales.Turnovers` (Month) | `BeginOfPeriod`, `EndOfPeriod` (mặc định năm hiện tại) | Bảng chéo Tháng × Mảng + biểu đồ cột chồng (trục Tháng, series Mảng) |
 | R5 | Công nợ theo tuổi nợ và xếp hạng khách | Quản trị | `Director` | Bao nhiêu tiền quá hạn theo từng nhóm tuổi nợ, khách nào mang lại doanh thu lớn nhất và đang nợ bao nhiêu? | AR `CustomerSettlements.Balance` + AR `Sales.Turnovers` | `ReportDate`, `BeginOfPeriod`, `EndOfPeriod` | Bảng khách sắp giảm theo doanh thu, cột theo nhóm tuổi nợ |
 
@@ -84,9 +84,12 @@ SELECT
 		ELSE 0
 	END AS DaysOverdue
 FROM
-	AccumulationRegister.CustomerSettlements.Balance(&ReportDate, ) AS CS
+	AccumulationRegister.CustomerSettlements.Balance(ENDOFPERIOD(&ReportDate, DAY), ) AS CS
+WHERE
+	CS.AmountBalance > 0
 ```
 
+`WHERE CS.AmountBalance > 0` bỏ chứng từ đã thu đủ (số dư 0). Mốc số dư `ENDOFPERIOD(&ReportDate, DAY)` để phiếu thu trong ngày báo cáo được tính.
 `CS.DebtDocument.PaymentDueDate` đọc được vì cả hai loại chứng từ nợ đều có thuộc tính cùng tên. So sánh với đầu ngày
 báo cáo (`BEGINOFPERIOD`) để khoản đến hạn đúng hôm nay chưa tính là quá hạn.
 
@@ -99,7 +102,7 @@ SELECT
 	S.Customer.Segment AS Segment,
 	S.AmountTurnover AS Revenue
 FROM
-	AccumulationRegister.Sales.Turnovers(&BeginOfPeriod, &EndOfPeriod, Month, ) AS S
+	AccumulationRegister.Sales.Turnovers(&BeginOfPeriod, ENDOFPERIOD(&EndOfPeriod, DAY), Month, ) AS S
 ```
 
 ### R5
@@ -146,26 +149,42 @@ WHERE
 
 ```
 SELECT
-	MO.PlannedDate AS PlannedDate,
-	MO.Technician AS Technician,
-	MO.Customer AS Customer,
-	MO.Customer.ServiceArea AS ServiceArea,
-	MO.Equipment AS Equipment,
-	MO.Ref AS Document,
-	CASE
-		WHEN MO.PlannedDate < BEGINOFPERIOD(&ReportDate, DAY)
-			THEN TRUE
-		ELSE FALSE
-	END AS IsLate
+	Customers.Ref AS Customer,
+	ISNULL(R.Revenue, 0) AS Revenue,
+	ISNULL(D.Outstanding, 0) AS Outstanding,
+	ISNULL(D.NotDue, 0) AS NotDue,
+	ISNULL(D.Overdue1To30, 0) AS Overdue1To30,
+	ISNULL(D.Overdue31To60, 0) AS Overdue31To60,
+	ISNULL(D.OverdueOver60, 0) AS OverdueOver60
 FROM
-	Document.MaintenanceOrder AS MO
+	Catalog.Customers AS Customers
+		LEFT JOIN (SELECT
+			S.Customer AS Customer,
+			SUM(S.AmountTurnover) AS Revenue
+		FROM
+			AccumulationRegister.Sales.Turnovers(&BeginOfPeriod, ENDOFPERIOD(&EndOfPeriod, DAY), , ) AS S
+		GROUP BY
+			S.Customer) AS R
+		ON R.Customer = Customers.Ref
+		LEFT JOIN (SELECT
+			CS.Customer AS Customer,
+			SUM(CS.AmountBalance) AS Outstanding,
+			SUM(CASE WHEN CS.DebtDocument.PaymentDueDate >= BEGINOFPERIOD(&ReportDate, DAY) THEN CS.AmountBalance ELSE 0 END) AS NotDue,
+			SUM(CASE WHEN CS.DebtDocument.PaymentDueDate < BEGINOFPERIOD(&ReportDate, DAY)
+					AND DATEDIFF(CS.DebtDocument.PaymentDueDate, BEGINOFPERIOD(&ReportDate, DAY), DAY) <= 30 THEN CS.AmountBalance ELSE 0 END) AS Overdue1To30,
+			SUM(CASE WHEN DATEDIFF(CS.DebtDocument.PaymentDueDate, BEGINOFPERIOD(&ReportDate, DAY), DAY) BETWEEN 31 AND 60 THEN CS.AmountBalance ELSE 0 END) AS Overdue31To60,
+			SUM(CASE WHEN DATEDIFF(CS.DebtDocument.PaymentDueDate, BEGINOFPERIOD(&ReportDate, DAY), DAY) > 60 THEN CS.AmountBalance ELSE 0 END) AS OverdueOver60
+		FROM
+			AccumulationRegister.CustomerSettlements.Balance(ENDOFPERIOD(&ReportDate, DAY), ) AS CS
+		GROUP BY
+			CS.Customer) AS D
+		ON D.Customer = Customers.Ref
 WHERE
-	MO.Status = VALUE(Enum.MaintenanceStatuses.Planned)
-	AND NOT MO.DeletionMark
+	(ISNULL(R.Revenue, 0) > 0 OR ISNULL(D.Outstanding, 0) <> 0)
 ```
 
 Cột `IsLate` (trễ hẹn) so `PlannedDate` với đầu ngày `&ReportDate` (mặc định `CurrentDate()`); báo cáo tô đỏ khi `IsLate = TRUE`.
-Không lọc theo ngày: kỹ thuật viên lọc `Technician`, `PlannedDate` trong cài đặt người dùng.
+Không lọc theo ngày: kỹ thuật viên lọc `Technician` trong cài đặt người dùng.
 
 ## Quyền đọc cần cho từng báo cáo
 

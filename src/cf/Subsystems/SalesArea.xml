@@ -15,7 +15,7 @@
 			<UseOneCommand>false</UseOneCommand>
 			<Explanation/>
 			<Picture/>
-			<Content><xr:Item xsi:type="xr:MDObjectRef">Catalog.Customers</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Catalog.CustomerSegments</xr:Item><xr:Item xsi:type="xr:MDObjectRef">InformationRegister.ItemPrices</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Document.Quotation</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Document.SalesOrder</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Report.FilterDueEquipment</xr:Item></Content>
+			<Content><xr:Item xsi:type="xr:MDObjectRef">Catalog.Customers</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Catalog.CustomerSegments</xr:Item><xr:Item xsi:type="xr:MDObjectRef">InformationRegister.ItemPrices</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Document.Quotation</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Document.SalesOrder</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Report.FilterDueEquipment</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Report.CustomerDebts</xr:Item></Content>
 		</Properties>
 		<ChildObjects/>
 	</Subsystem>

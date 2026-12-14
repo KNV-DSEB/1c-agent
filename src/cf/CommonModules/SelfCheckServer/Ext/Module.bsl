@@ -147,6 +147,12 @@ Procedure RunChecks(Text) Export
 	AddCheck(Text, "R1_Rows_15Dec", R1Rows(Text, Date(2026, 12, 15), "R1_Rows_15Dec"));
 	AddCheck(Text, "R1_Rows_22Dec", R1Rows(Text, Date(2026, 12, 22), "R1_Rows_22Dec"));
 	AddCheck(Text, "R6_Rows_3", R6Rows(Text));
+	
+	// R3, R4, R5: công nợ theo chứng từ, doanh thu theo mảng, tuổi nợ
+	AddCheck(Text, "R3_Open_4", R3Rows(Text));
+	AddCheck(Text, "R4_AllMonths", R4Months(Text, "R4_AllMonths", False));
+	AddCheck(Text, "R4_Maintenance_From_Sep", R4Months(Text, "R4_Maintenance_From_Sep", True));
+	AddCheck(Text, "R5_Buckets", R5Buckets(Text));
 
 EndProcedure
 
@@ -218,19 +224,38 @@ Function WriteFailsWith(Object, WriteMode, ExpectedText)
 EndFunction
 
 // Chạy SKD chính của báo cáo với cài đặt mặc định, trả về ValueTable (mỗi dòng là một bản ghi chi tiết).
-// ReportDate (nếu có) đặt tham số ReportDate.
-Function ReportTable(ReportName, ReportDate = Undefined)
+// ReportDate (nếu có) đặt tham số ReportDate; Parameters (Structure Tên -> Giá trị) đặt thêm tham số khác.
+// GroupFields (chuỗi "A,B") thay cấu trúc mặc định bằng các nhóm lồng nhau theo thứ tự đó (cho báo cáo có bảng chéo/biểu đồ).
+Function ReportTable(ReportName, ReportDate = Undefined, Parameters = Undefined, GroupFields = Undefined)
 	
 	Schema = Reports[ReportName].GetTemplate("MainDataCompositionSchema");
 	Settings = Schema.DefaultSettings;
+	Values = ?(Parameters = Undefined, New Structure, Parameters);
 	If ReportDate <> Undefined Then
-		ParameterValue = Settings.DataParameters.FindParameterValue(New DataCompositionParameter("ReportDate"));
+		Values.Insert("ReportDate", ReportDate);
+	EndIf;
+	For Each Parameter In Values Do
+		ParameterValue = Settings.DataParameters.FindParameterValue(New DataCompositionParameter(Parameter.Key));
 		If ParameterValue = Undefined Then
 			ParameterValue = Settings.DataParameters.Items.Add();
-			ParameterValue.Parameter = New DataCompositionParameter("ReportDate");
+			ParameterValue.Parameter = New DataCompositionParameter(Parameter.Key);
 		EndIf;
 		ParameterValue.Use = True;
-		ParameterValue.Value = ReportDate;
+		ParameterValue.Value = Parameter.Value;
+	EndDo;
+	If GroupFields <> Undefined Then
+		Settings.Structure.Clear();
+		Settings.Selection.Items.Clear();
+		For Each SchemaField In Schema.DataSets[0].Fields Do
+			Settings.Selection.Items.Add(Type("DataCompositionSelectedField")).Field = New DataCompositionField(SchemaField.DataPath);
+		EndDo;
+		Parent = Settings;
+		For Each FieldName In StrSplit(GroupFields, ",") Do
+			Group = Parent.Structure.Add(Type("DataCompositionGroup"));
+			Group.GroupFields.Items.Add(Type("DataCompositionGroupField")).Field = New DataCompositionField(FieldName);
+			Group.Selection.Items.Add(Type("DataCompositionAutoSelectedField"));
+			Parent = Group;
+		EndDo;
 	EndIf;
 	Composer = New DataCompositionTemplateComposer;
 	Template = Composer.Execute(Schema, Settings, , , Type("DataCompositionValueCollectionTemplateGenerator"));
@@ -240,6 +265,7 @@ Function ReportTable(ReportName, ReportDate = Undefined)
 	Output = New DataCompositionResultValueCollectionOutputProcessor;
 	Output.SetObject(Table);
 	Output.Output(Processor);
+
 	Return Table;
 	
 EndFunction
@@ -325,6 +351,92 @@ Function R6Rows(Text)
 		Return Rows = 3;
 	Except
 		Text.AddLine("Error" + Chars.Tab + "R6_Rows_3" + Chars.Tab
+			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
+		Return False;
+	EndTry;
+	
+EndFunction
+
+// R3 tại 15/12/2026: đúng 4 dòng còn nợ; Trường Hoa Sen 2 dòng, Biển Xanh 1, An Tâm 1.
+Function R3Rows(Text)
+	
+	Try
+		Count = New Map;
+		DetailRows = 0;
+		For Each Row In ReportTable("CustomerDebts", Date(2026, 12, 15)) Do
+			If ValueIsFilled(Row.DebtDocument) Then // bỏ dòng nhóm khách
+				DetailRows = DetailRows + 1;
+				Name = Row.Customer.Description;
+				Count.Insert(Name, ?(Count.Get(Name) = Undefined, 0, Count.Get(Name)) + 1);
+			EndIf;
+		EndDo;
+		If DetailRows = 4 And Count.Count() = 3 And Count.Get("Trường Tiểu học Hoa Sen") = 2
+			And Count.Get("Nhà hàng Hải sản Biển Xanh") = 1 And Count.Get("Phòng khám Đa khoa An Tâm") = 1 Then
+			Return True;
+		EndIf;
+		Text.AddLine("Error" + Chars.Tab + "R3_Open_4" + Chars.Tab + "Số dòng " + DetailRows + ", khách " + Count.Count());
+		Return False;
+	Except
+		Text.AddLine("Error" + Chars.Tab + "R3_Open_4" + Chars.Tab
+			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
+		Return False;
+	EndTry;
+	
+EndFunction
+
+// R4 kỳ 01/06-31/12/2026, nhóm Tháng x Mảng. Maintenance = False: mỗi tháng 6..12 có doanh thu > 0.
+// Maintenance = True: mảng Bảo trì > 0 ở tháng 9..12 và không có ở tháng 6..8.
+Function R4Months(Text, CheckName, Maintenance)
+	
+	Try
+		Parameters = New Structure("BeginOfPeriod, EndOfPeriod", Date(2026, 6, 1), Date(2026, 12, 31));
+		Months = New Map;
+		For Each Row In ReportTable("RevenueByStream", Undefined, Parameters, "Month,RevenueStream") Do
+			If ValueIsFilled(Row.RevenueStream) And Row.Revenue > 0
+				And (Not Maintenance Or Row.RevenueStream = Enums.RevenueStreams.Maintenance) Then
+				Months.Insert(Month(Row.Month), True);
+			EndIf;
+		EndDo;
+		For MonthNumber = 6 To 12 Do
+			Expected = ?(Maintenance, MonthNumber >= 9, True);
+			If (Months.Get(MonthNumber) <> Undefined) <> Expected Then
+				Text.AddLine("Error" + Chars.Tab + CheckName + Chars.Tab + "Tháng " + MonthNumber);
+				Return False;
+			EndIf;
+		EndDo;
+		Return True;
+	Except
+		Text.AddLine("Error" + Chars.Tab + CheckName + Chars.Tab
+			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
+		Return False;
+	EndTry;
+	
+EndFunction
+
+// R5 tại 15/12/2026: cả bốn nhóm tuổi nợ đều có tổng > 0.
+Function R5Buckets(Text)
+	
+	Try
+		Parameters = New Structure("BeginOfPeriod, EndOfPeriod", Date(2026, 1, 1), Date(2026, 12, 31));
+		Totals = New Structure("NotDue, Overdue1To30, Overdue31To60, OverdueOver60", 0, 0, 0, 0);
+		For Each Row In ReportTable("DebtAgingAndTopCustomers", Date(2026, 12, 15), Parameters) Do
+			If ValueIsFilled(Row.Customer) Then // bỏ dòng tổng chung
+				Totals.NotDue = Totals.NotDue + Row.NotDue;
+				Totals.Overdue1To30 = Totals.Overdue1To30 + Row.Overdue1To30;
+				Totals.Overdue31To60 = Totals.Overdue31To60 + Row.Overdue31To60;
+				Totals.OverdueOver60 = Totals.OverdueOver60 + Row.OverdueOver60;
+			EndIf;
+		EndDo;
+		Failed = False;
+		For Each Total In Totals Do
+			If Total.Value <= 0 Then
+				Text.AddLine("Error" + Chars.Tab + "R5_Buckets" + Chars.Tab + "Nhóm " + Total.Key + " = " + Total.Value);
+				Failed = True;
+			EndIf;
+		EndDo;
+		Return Not Failed;
+	Except
+		Text.AddLine("Error" + Chars.Tab + "R5_Buckets" + Chars.Tab
 			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
 		Return False;
 	EndTry;

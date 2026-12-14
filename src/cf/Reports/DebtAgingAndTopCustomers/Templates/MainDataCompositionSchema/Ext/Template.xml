@@ -1,0 +1,194 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<DataCompositionSchema xmlns="http://v8.1c.ru/8.1/data-composition-system/schema" xmlns:dcscom="http://v8.1c.ru/8.1/data-composition-system/common" xmlns:dcscor="http://v8.1c.ru/8.1/data-composition-system/core" xmlns:dcsset="http://v8.1c.ru/8.1/data-composition-system/settings" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<dataSource>
+		<name>DataSource1</name>
+		<dataSourceType>Local</dataSourceType>
+	</dataSource>
+	<dataSet xsi:type="DataSetQuery">
+		<name>DataSet1</name>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>Customer</dataPath>
+			<field>Customer</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Khách hàng</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>Revenue</dataPath>
+			<field>Revenue</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Doanh thu kỳ</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>Outstanding</dataPath>
+			<field>Outstanding</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Tổng còn nợ</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>NotDue</dataPath>
+			<field>NotDue</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Chưa đến hạn</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>Overdue1To30</dataPath>
+			<field>Overdue1To30</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Quá hạn 1-30 ngày</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>Overdue31To60</dataPath>
+			<field>Overdue31To60</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Quá hạn 31-60 ngày</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>OverdueOver60</dataPath>
+			<field>OverdueOver60</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Quá hạn trên 60 ngày</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<dataSource>DataSource1</dataSource>
+		<query>SELECT
+	Customers.Ref AS Customer,
+	ISNULL(R.Revenue, 0) AS Revenue,
+	ISNULL(D.Outstanding, 0) AS Outstanding,
+	ISNULL(D.NotDue, 0) AS NotDue,
+	ISNULL(D.Overdue1To30, 0) AS Overdue1To30,
+	ISNULL(D.Overdue31To60, 0) AS Overdue31To60,
+	ISNULL(D.OverdueOver60, 0) AS OverdueOver60
+FROM
+	Catalog.Customers AS Customers
+		LEFT JOIN (SELECT
+			S.Customer AS Customer,
+			SUM(S.AmountTurnover) AS Revenue
+		FROM
+			AccumulationRegister.Sales.Turnovers(&amp;BeginOfPeriod, ENDOFPERIOD(&amp;EndOfPeriod, DAY), , ) AS S
+		GROUP BY
+			S.Customer) AS R
+		ON R.Customer = Customers.Ref
+		LEFT JOIN (SELECT
+			CS.Customer AS Customer,
+			SUM(CS.AmountBalance) AS Outstanding,
+			SUM(CASE WHEN CS.DebtDocument.PaymentDueDate &gt;= BEGINOFPERIOD(&amp;ReportDate, DAY) THEN CS.AmountBalance ELSE 0 END) AS NotDue,
+			SUM(CASE WHEN CS.DebtDocument.PaymentDueDate &lt; BEGINOFPERIOD(&amp;ReportDate, DAY)
+					AND DATEDIFF(CS.DebtDocument.PaymentDueDate, BEGINOFPERIOD(&amp;ReportDate, DAY), DAY) &lt;= 30 THEN CS.AmountBalance ELSE 0 END) AS Overdue1To30,
+			SUM(CASE WHEN DATEDIFF(CS.DebtDocument.PaymentDueDate, BEGINOFPERIOD(&amp;ReportDate, DAY), DAY) BETWEEN 31 AND 60 THEN CS.AmountBalance ELSE 0 END) AS Overdue31To60,
+			SUM(CASE WHEN DATEDIFF(CS.DebtDocument.PaymentDueDate, BEGINOFPERIOD(&amp;ReportDate, DAY), DAY) &gt; 60 THEN CS.AmountBalance ELSE 0 END) AS OverdueOver60
+		FROM
+			AccumulationRegister.CustomerSettlements.Balance(ENDOFPERIOD(&amp;ReportDate, DAY), ) AS CS
+		GROUP BY
+			CS.Customer) AS D
+		ON D.Customer = Customers.Ref
+WHERE
+	(ISNULL(R.Revenue, 0) &gt; 0 OR ISNULL(D.Outstanding, 0) &lt;&gt; 0)</query>
+	</dataSet>
+	<totalField>
+		<dataPath>Revenue</dataPath>
+		<expression>Sum(Revenue)</expression>
+	</totalField>
+	<totalField>
+		<dataPath>Outstanding</dataPath>
+		<expression>Sum(Outstanding)</expression>
+	</totalField>
+	<totalField>
+		<dataPath>NotDue</dataPath>
+		<expression>Sum(NotDue)</expression>
+	</totalField>
+	<totalField>
+		<dataPath>Overdue1To30</dataPath>
+		<expression>Sum(Overdue1To30)</expression>
+	</totalField>
+	<totalField>
+		<dataPath>Overdue31To60</dataPath>
+		<expression>Sum(Overdue31To60)</expression>
+	</totalField>
+	<totalField>
+		<dataPath>OverdueOver60</dataPath>
+		<expression>Sum(OverdueOver60)</expression>
+	</totalField>
+	<parameter>
+		<name>ReportDate</name>
+		<title xsi:type="v8:LocalStringType">
+			<v8:item>
+				<v8:lang>vi</v8:lang>
+				<v8:content>Ngày báo cáo</v8:content>
+			</v8:item>
+		</title>
+		<valueType>
+			<v8:Type>xs:dateTime</v8:Type>
+			<v8:DateQualifiers>
+				<v8:DateFractions>DateTime</v8:DateFractions>
+			</v8:DateQualifiers>
+		</valueType>
+		<value xsi:type="xs:dateTime">0001-01-01T00:00:00</value>
+		<useRestriction>false</useRestriction>
+	</parameter>
+	<parameter>
+		<name>BeginOfPeriod</name>
+		<title xsi:type="v8:LocalStringType">
+			<v8:item>
+				<v8:lang>vi</v8:lang>
+				<v8:content>Từ ngày</v8:content>
+			</v8:item>
+		</title>
+		<valueType>
+			<v8:Type>xs:dateTime</v8:Type>
+			<v8:DateQualifiers>
+				<v8:DateFractions>DateTime</v8:DateFractions>
+			</v8:DateQualifiers>
+		</valueType>
+		<value xsi:type="xs:dateTime">0001-01-01T00:00:00</value>
+		<useRestriction>false</useRestriction>
+	</parameter>
+	<parameter>
+		<name>EndOfPeriod</name>
+		<title xsi:type="v8:LocalStringType">
+			<v8:item>
+				<v8:lang>vi</v8:lang>
+				<v8:content>Đến ngày</v8:content>
+			</v8:item>
+		</title>
+		<valueType>
+			<v8:Type>xs:dateTime</v8:Type>
+			<v8:DateQualifiers>
+				<v8:DateFractions>DateTime</v8:DateFractions>
+			</v8:DateQualifiers>
+		</valueType>
+		<value xsi:type="xs:dateTime">0001-01-01T00:00:00</value>
+		<useRestriction>false</useRestriction>
+	</parameter>
+	<settingsVariant>
+		<dcsset:name>Default</dcsset:name>
+		<dcsset:presentation xsi:type="xs:string">Default</dcsset:presentation>
+		<dcsset:settings xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows"><dcsset:selection><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>Customer</dcsset:field></dcsset:item><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>Revenue</dcsset:field></dcsset:item><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>Outstanding</dcsset:field></dcsset:item><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>NotDue</dcsset:field></dcsset:item><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>Overdue1To30</dcsset:field></dcsset:item><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>Overdue31To60</dcsset:field></dcsset:item><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>OverdueOver60</dcsset:field></dcsset:item></dcsset:selection><dcsset:dataParameters><dcscor:item xsi:type="dcsset:SettingsParameterValue"><dcscor:use>true</dcscor:use><dcscor:parameter>ReportDate</dcscor:parameter><dcscor:value xsi:type="v8:StandardBeginningDate"><v8:variant xsi:type="v8:StandardBeginningDateVariant">BeginningOfThisDay</v8:variant></dcscor:value></dcscor:item><dcscor:item xsi:type="dcsset:SettingsParameterValue"><dcscor:use>true</dcscor:use><dcscor:parameter>BeginOfPeriod</dcscor:parameter><dcscor:value xsi:type="v8:StandardBeginningDate"><v8:variant xsi:type="v8:StandardBeginningDateVariant">BeginningOfThisYear</v8:variant></dcscor:value></dcscor:item><dcscor:item xsi:type="dcsset:SettingsParameterValue"><dcscor:use>true</dcscor:use><dcscor:parameter>EndOfPeriod</dcscor:parameter><dcscor:value xsi:type="v8:StandardBeginningDate"><v8:variant xsi:type="v8:StandardBeginningDateVariant">BeginningOfThisDay</v8:variant></dcscor:value></dcscor:item></dcsset:dataParameters><dcsset:item xsi:type="dcsset:StructureItemGroup"><dcsset:groupItems><dcsset:item xsi:type="dcsset:GroupItemField"><dcsset:field>Customer</dcsset:field><dcsset:groupType>Items</dcsset:groupType><dcsset:periodAdditionType>None</dcsset:periodAdditionType><dcsset:periodAdditionBegin xsi:type="xs:dateTime">0001-01-01T00:00:00</dcsset:periodAdditionBegin><dcsset:periodAdditionEnd xsi:type="xs:dateTime">0001-01-01T00:00:00</dcsset:periodAdditionEnd></dcsset:item></dcsset:groupItems><dcsset:order><dcsset:item xsi:type="dcsset:OrderItemField"><dcsset:field>Revenue</dcsset:field><dcsset:orderType>Desc</dcsset:orderType></dcsset:item></dcsset:order><dcsset:selection><dcsset:item xsi:type="dcsset:SelectedItemAuto"/></dcsset:selection></dcsset:item></dcsset:settings>
+	</settingsVariant>
+</DataCompositionSchema>

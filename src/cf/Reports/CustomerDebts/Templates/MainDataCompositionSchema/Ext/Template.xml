@@ -1,0 +1,112 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<DataCompositionSchema xmlns="http://v8.1c.ru/8.1/data-composition-system/schema" xmlns:dcscom="http://v8.1c.ru/8.1/data-composition-system/common" xmlns:dcscor="http://v8.1c.ru/8.1/data-composition-system/core" xmlns:dcsset="http://v8.1c.ru/8.1/data-composition-system/settings" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<dataSource>
+		<name>DataSource1</name>
+		<dataSourceType>Local</dataSourceType>
+	</dataSource>
+	<dataSet xsi:type="DataSetQuery">
+		<name>DataSet1</name>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>Customer</dataPath>
+			<field>Customer</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Khách hàng</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>Manager</dataPath>
+			<field>Manager</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Nhân viên phụ trách</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>DebtDocument</dataPath>
+			<field>DebtDocument</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Chứng từ nợ</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>DueDate</dataPath>
+			<field>DueDate</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Hạn thanh toán</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>Outstanding</dataPath>
+			<field>Outstanding</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Còn nợ</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>DaysOverdue</dataPath>
+			<field>DaysOverdue</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Số ngày quá hạn</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<dataSource>DataSource1</dataSource>
+		<query>SELECT
+	CS.Customer AS Customer,
+	CS.Customer.Manager AS Manager,
+	CS.DebtDocument AS DebtDocument,
+	CS.DebtDocument.PaymentDueDate AS DueDate,
+	CS.AmountBalance AS Outstanding,
+	CASE
+		WHEN CS.DebtDocument.PaymentDueDate &lt; BEGINOFPERIOD(&amp;ReportDate, DAY)
+			THEN DATEDIFF(CS.DebtDocument.PaymentDueDate, BEGINOFPERIOD(&amp;ReportDate, DAY), DAY)
+		ELSE 0
+	END AS DaysOverdue
+FROM
+	AccumulationRegister.CustomerSettlements.Balance(ENDOFPERIOD(&amp;ReportDate, DAY), ) AS CS
+WHERE
+	CS.AmountBalance &gt; 0</query>
+	</dataSet>
+	<totalField>
+		<dataPath>Outstanding</dataPath>
+		<expression>Sum(Outstanding)</expression>
+	</totalField>
+	<parameter>
+		<name>ReportDate</name>
+		<title xsi:type="v8:LocalStringType">
+			<v8:item>
+				<v8:lang>vi</v8:lang>
+				<v8:content>Ngày báo cáo</v8:content>
+			</v8:item>
+		</title>
+		<valueType>
+			<v8:Type>xs:dateTime</v8:Type>
+			<v8:DateQualifiers>
+				<v8:DateFractions>DateTime</v8:DateFractions>
+			</v8:DateQualifiers>
+		</valueType>
+		<value xsi:type="xs:dateTime">0001-01-01T00:00:00</value>
+		<useRestriction>false</useRestriction>
+	</parameter>
+	<settingsVariant>
+		<dcsset:name>Default</dcsset:name>
+		<dcsset:presentation xsi:type="xs:string">Default</dcsset:presentation>
+		<dcsset:settings xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows"><dcsset:selection><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>Customer</dcsset:field></dcsset:item><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>Manager</dcsset:field></dcsset:item><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>DebtDocument</dcsset:field></dcsset:item><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>DueDate</dcsset:field></dcsset:item><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>Outstanding</dcsset:field></dcsset:item><dcsset:item xsi:type="dcsset:SelectedItemField"><dcsset:field>DaysOverdue</dcsset:field></dcsset:item></dcsset:selection><dcsset:filter><dcsset:item xsi:type="dcsset:FilterItemComparison"><dcsset:use>false</dcsset:use><dcsset:left xsi:type="dcscor:Field">Manager</dcsset:left><dcsset:comparisonType>Equal</dcsset:comparisonType><dcsset:userSettingID>5c2a7d94-1e6b-4a83-8f0d-9b3e4c7a1d03</dcsset:userSettingID></dcsset:item></dcsset:filter><dcsset:conditionalAppearance><dcsset:item><dcsset:selection><dcsset:item><dcsset:field>DebtDocument</dcsset:field></dcsset:item><dcsset:item><dcsset:field>DueDate</dcsset:field></dcsset:item><dcsset:item><dcsset:field>Outstanding</dcsset:field></dcsset:item><dcsset:item><dcsset:field>DaysOverdue</dcsset:field></dcsset:item></dcsset:selection><dcsset:filter><dcsset:item xsi:type="dcsset:FilterItemComparison"><dcsset:left xsi:type="dcscor:Field">DaysOverdue</dcsset:left><dcsset:comparisonType>Greater</dcsset:comparisonType><dcsset:right xsi:type="xs:decimal">0</dcsset:right></dcsset:item></dcsset:filter><dcsset:appearance><dcscor:item xsi:type="dcsset:SettingsParameterValue"><dcscor:parameter>TextColor</dcscor:parameter><dcscor:value xsi:type="v8ui:Color">web:Red</dcscor:value></dcscor:item></dcsset:appearance></dcsset:item></dcsset:conditionalAppearance><dcsset:dataParameters><dcscor:item xsi:type="dcsset:SettingsParameterValue"><dcscor:use>true</dcscor:use><dcscor:parameter>ReportDate</dcscor:parameter><dcscor:value xsi:type="v8:StandardBeginningDate"><v8:variant xsi:type="v8:StandardBeginningDateVariant">BeginningOfThisDay</v8:variant></dcscor:value></dcscor:item></dcsset:dataParameters><dcsset:item xsi:type="dcsset:StructureItemGroup"><dcsset:groupItems><dcsset:item xsi:type="dcsset:GroupItemField"><dcsset:field>Customer</dcsset:field><dcsset:groupType>Items</dcsset:groupType><dcsset:periodAdditionType>None</dcsset:periodAdditionType><dcsset:periodAdditionBegin xsi:type="xs:dateTime">0001-01-01T00:00:00</dcsset:periodAdditionBegin><dcsset:periodAdditionEnd xsi:type="xs:dateTime">0001-01-01T00:00:00</dcsset:periodAdditionEnd></dcsset:item></dcsset:groupItems><dcsset:order><dcsset:item xsi:type="dcsset:OrderItemAuto"/></dcsset:order><dcsset:selection><dcsset:item xsi:type="dcsset:SelectedItemAuto"/></dcsset:selection><dcsset:item xsi:type="dcsset:StructureItemGroup"><dcsset:order><dcsset:item xsi:type="dcsset:OrderItemAuto"/></dcsset:order><dcsset:selection><dcsset:item xsi:type="dcsset:SelectedItemAuto"/></dcsset:selection></dcsset:item></dcsset:item></dcsset:settings>
+	</settingsVariant>
+</DataCompositionSchema>

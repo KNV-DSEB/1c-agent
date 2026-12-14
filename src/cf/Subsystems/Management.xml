@@ -15,7 +15,7 @@
 			<UseOneCommand>false</UseOneCommand>
 			<Explanation/>
 			<Picture/>
-			<Content><xr:Item xsi:type="xr:MDObjectRef">Catalog.Employees</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Catalog.Departments</xr:Item><xr:Item xsi:type="xr:MDObjectRef">InformationRegister.ItemPrices</xr:Item><xr:Item xsi:type="xr:MDObjectRef">DataProcessor.SystemSettings</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Catalog.ServiceAreas</xr:Item></Content>
+			<Content><xr:Item xsi:type="xr:MDObjectRef">Catalog.Employees</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Catalog.Departments</xr:Item><xr:Item xsi:type="xr:MDObjectRef">InformationRegister.ItemPrices</xr:Item><xr:Item xsi:type="xr:MDObjectRef">DataProcessor.SystemSettings</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Catalog.ServiceAreas</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Report.RevenueByStream</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Report.DebtAgingAndTopCustomers</xr:Item></Content>
 		</Properties>
 		<ChildObjects/>
 	</Subsystem>
