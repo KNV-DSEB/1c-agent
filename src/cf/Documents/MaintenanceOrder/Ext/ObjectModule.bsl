@@ -83,8 +83,11 @@ EndProcedure
 // Ghi giảm tồn lõi/vật tư, ghi nợ, doanh thu mảng Bảo trì, mốc lõi mới
 Procedure Posting(Cancel, PostingMode)
 
-	// TODO(QT5): HasPostedReceipts khi có CashReceipt: ghi sổ lại phiếu đã thu tiền có thể làm công nợ âm
-	//   (bản đầy đủ: PostingServer.HasPostedReceipts(Ref) thì báo "Phiếu bảo trì đã có phiếu thu. Hủy ghi sổ phiếu thu trước khi sửa." và Return)
+	// ghi sổ lại phiếu đã thu tiền có thể làm công nợ âm
+	If PostingServer.HasPostedReceipts(Ref) Then
+		PostingServer.ReportError("Phiếu bảo trì đã có phiếu thu. Hủy ghi sổ phiếu thu trước khi sửa.", Cancel);
+		Return;
+	EndIf;
 	ItemsArray = New Array;
 	For Each Row In Lines Do
 		If Row.Item.ItemType <> Enums.ItemTypes.Service Then
@@ -138,6 +141,13 @@ Procedure Posting(Cancel, PostingMode)
 
 EndProcedure
 
-// TODO(QT5): UndoPosting chặn hủy ghi sổ khi đã có phiếu thu (HasPostedReceipts) khi có CashReceipt
+// Hủy ghi sổ: chặn khi đã có phiếu thu
+Procedure UndoPosting(Cancel)
+	
+	If PostingServer.HasPostedReceipts(Ref) Then
+		PostingServer.ReportError("Phiếu bảo trì đã có phiếu thu. Hủy ghi sổ phiếu thu trước.", Cancel);
+	EndIf;
+	
+EndProcedure
 
 #EndRegion

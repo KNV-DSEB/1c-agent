@@ -474,8 +474,11 @@ Procedure Posting(Cancel, PostingMode)
 		PostingServer.ReportError("Phiếu xuất kho này đã có biên bản nghiệm thu được ghi sổ.", Cancel);
 		Return;
 	EndIf;
-	// TODO(QT5): HasPostedReceipts khi có CashReceipt: ghi sổ lại biên bản đã thu tiền có thể làm công nợ âm
-	//   (bản đầy đủ: PostingServer.HasPostedReceipts(Ref) thì báo "Biên bản đã có phiếu thu. Hủy ghi sổ phiếu thu trước khi sửa." và Return)
+	// ghi sổ lại biên bản đã thu tiền có thể làm công nợ âm
+	If PostingServer.HasPostedReceipts(Ref) Then
+		PostingServer.ReportError("Biên bản đã có phiếu thu. Hủy ghi sổ phiếu thu trước khi sửa.", Cancel);
+		Return;
+	EndIf;
 
 	RegisterRecords.CustomerSettlements.Write = True;
 	Record = RegisterRecords.CustomerSettlements.Add();
@@ -512,7 +515,12 @@ Procedure Posting(Cancel, PostingMode)
 	EndDo;
 EndProcedure
 
-// TODO(QT5): UndoPosting chặn hủy ghi sổ khi PostingServer.HasPostedReceipts(Ref), khi có CashReceipt
+// Hủy ghi sổ: chặn khi đã có phiếu thu
+Procedure UndoPosting(Cancel)
+	If PostingServer.HasPostedReceipts(Ref) Then
+		PostingServer.ReportError("Biên bản đã có phiếu thu. Hủy ghi sổ phiếu thu trước.", Cancel);
+	EndIf;
+EndProcedure
 
 #EndRegion
 
@@ -752,10 +760,16 @@ Procedure Filling(FillingData, FillingText, StandardProcessing)
 	Amount = ?(Selection.Next(), Selection.AmountBalance, 0);
 EndProcedure
 
-// Khách luôn lấy theo chứng từ công nợ
+// Khách luôn lấy theo chứng từ công nợ. Ghi sổ từ code không tự kiểm tra điền nên chạy lại kiểm tra
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
+	If DataExchange.Load Then
+		Return;
+	EndIf;
 	If ValueIsFilled(DebtDocument) Then
 		Customer = DebtDocument.Customer;
+	EndIf;
+	If WriteMode = DocumentWriteMode.Posting And Not CheckFilling() Then
+		Cancel = True;
 	EndIf;
 EndProcedure
 
@@ -1042,11 +1056,11 @@ EndFunction
 - Báo giá đã bị Từ chối: nhân viên sửa và ghi lại thì báo giá về Nháp/Chờ duyệt, tức là được nộp lại (chủ đích, đội
   có thể đổi thành khóa báo giá đã từ chối).
 
-- `Record.Period` của `FilterReplacements` (periodicity RecorderPosition, phụ thuộc recorder): phải gán `Period = Date` trong code. Đã thử bỏ dòng này trên nền tảng 8.3.27 (compat 8.3.22): `RegisterRecords.Write` báo "Period cannot be empty", tức nền tảng không tự điền Period từ recorder. Kiểm tự động `FR_Period_Auto` xác nhận Period = ngày biên bản; lát cắt cuối đọc đúng (`FR_Hai_GAC_20Dec`, `FR_Hai_PP_10Mar2027`).
+- `Record.Period` của `FilterReplacements` (periodicity RecorderPosition, phụ thuộc recorder): phải gán `Period = Date` trong code. Đã thử bỏ dòng này trên nền tảng 8.3.27 (compat 8.3.22): `RegisterRecords.Write` báo "Period cannot be empty", tức nền tảng không tự điền Period từ recorder. Kiểm tự động `FR_Period_EqualsDocDate` xác nhận Period = ngày biên bản; lát cắt cuối đọc đúng (`FR_Hai_GAC_20Dec`, `FR_Hai_PP_10Mar2027`).
 - Một báo giá một đơn hàng: `SalesOrder.FillCheckProcessing` chặn khi đã có đơn khác (không đánh dấu xóa) cùng `Quotation`; `BeforeWrite` luôn chạy `CheckFilling()` nên cả ghi từ code cũng bị chặn (kiểm tự động `SO_SecondForQuote`).
 - Điểm vào build: `DemoDataServer` không còn Server call; client chỉ gọi được `BuildServerCall`, module này kiểm quyền Administration (kiểm tự động `Build_EntryGuarded`).
 - Hủy ghi sổ phiếu nhập kiểm theo số dư hiện tại (có chủ ý): không cho hủy khi tồn đã xuất hết phần của phiếu đó.
-- Phiếu bảo trì chuyển Hoàn thành đặt ngày 00:00 của ngày hẹn; nhiều phiếu cùng ngày ghi sổ theo số chứng từ, đúng với register theo vị trí recorder.
+- Phiếu bảo trì chuyển Hoàn thành đặt ngày 00:00 của ngày hẹn; nhiều phiếu cùng ngày ghi sổ theo vị trí chứng từ (thời điểm, rồi thứ tự ghi), đúng với register theo vị trí recorder.
 - `Filling` có được gọi khi tạo mới tương tác không có chứng từ gốc (để tự điền `Responsible`); nếu không, chuyển phần
   điền `Responsible` sang `OnCreateAtServer` của form.
 - `RegisterRecords.Stock.Clear()` + `Write()` trong `UndoPosting` xóa đúng bản ghi của chứng từ trước khi kiểm tồn.

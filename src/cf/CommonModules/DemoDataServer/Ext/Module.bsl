@@ -247,6 +247,18 @@ Function MaintenanceRef(CustomerDescription, MaintenanceDate) Export
 	
 EndFunction
 
+// Phiếu thu chưa ghi cho chứng từ công nợ (biên bản hoặc phiếu bảo trì): MethodName = tên giá trị PaymentMethods ("Cash", "BankTransfer").
+Function NewCashReceipt(DebtDocument, ReceiptDate, MethodName, Amount) Export
+	
+	Doc = Documents.CashReceipt.CreateDocument();
+	Doc.Fill(DebtDocument);
+	Doc.Date = ReceiptDate;
+	Doc.PaymentMethod = Enums.PaymentMethods[MethodName];
+	Doc.Amount = Amount;
+	Return Doc;
+	
+EndFunction
+
 #EndRegion
 
 #Region Private
@@ -490,6 +502,7 @@ Procedure FillDocuments()
 	FillQuotationsAndOrders();
 	FillIssuesAndAcceptances();
 	FillMaintenanceOrders();
+	FillCashReceipts();
 	
 EndProcedure
 
@@ -639,6 +652,33 @@ Procedure FillMaintenanceOrders()
 		Else
 			Doc.Write();
 		EndIf;
+	EndDo;
+	
+EndProcedure
+
+// Phiếu thu 16:00 (seed-plan "Thu tiền"), ghi sổ theo thứ tự ngày; khách cá nhân thu tiền mặt, tổ chức chuyển khoản.
+// Khách | Loại chứng từ nợ (IA = biên bản nghiệm thu, MO = phiếu bảo trì) | Ngày chứng từ nợ | Ngày thu | Hình thức | % tổng tiền thu.
+// Chưa thu: Biển Xanh (biên bản), Hoa Sen (bảo trì 15/10), An Tâm (bảo trì 05/12); Hoa Sen biên bản thu 50%.
+Procedure FillCashReceipts()
+	
+	Rows = New Array;
+	Rows.Add("Anh Nguyễn Văn Hải|IA|2026-06-20|2026-06-20|Cash|100");
+	Rows.Add("Trường Tiểu học Hoa Sen|IA|2026-07-15|2026-08-20|BankTransfer|50");
+	Rows.Add("Chị Trần Thị Hoa|IA|2026-08-28|2026-08-28|Cash|100");
+	Rows.Add("Anh Nguyễn Văn Hải|MO|2026-09-20|2026-09-20|Cash|100");
+	Rows.Add("Anh Lê Quang Vinh|IA|2026-09-25|2026-09-25|Cash|100");
+	Rows.Add("Phòng khám Đa khoa An Tâm|IA|2026-09-20|2026-10-15|BankTransfer|100");
+	Rows.Add("Anh Nguyễn Văn Hải|MO|2026-11-15|2026-11-15|Cash|100");
+	Rows.Add("Anh Nguyễn Văn Hải|MO|2026-12-10|2026-12-10|Cash|100");
+	Rows.Add("Chị Trần Thị Hoa|MO|2026-12-12|2026-12-12|Cash|100");
+	
+	For Each RowText In Rows Do
+		Parts = StrSplit(RowText, "|", True);
+		DebtDocument = ?(Parts[1] = "IA", AcceptanceRef(Parts[0]),
+			MaintenanceRef(Parts[0], DateFromText(Parts[2], 0, 0)));
+		Amount = Round(DebtDocument.Total * Number(Parts[5]) / 100, 0);
+		Doc = NewCashReceipt(DebtDocument, DateFromText(Parts[3], 16, 0), Parts[4], Amount);
+		Doc.Write(DocumentWriteMode.Posting);
 	EndDo;
 	
 EndProcedure

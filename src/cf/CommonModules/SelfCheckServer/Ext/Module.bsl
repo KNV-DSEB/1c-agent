@@ -117,8 +117,31 @@ Procedure RunChecks(Text) Export
 	
 	// Sửa theo đánh giá ngoài: một báo giá một đơn hàng, kỳ mốc lõi = ngày chứng từ, điểm vào build chỉ cho quản trị
 	AddCheck(Text, "SO_SecondForQuote", SecondOrderForQuoteRejected());
-	AddCheck(Text, "FR_Period_Auto", HaiFilterPeriodsAuto());
+	AddCheck(Text, "FR_Period_EqualsDocDate", HaiFilterPeriodsEqualDocDate());
 	AddCheck(Text, "Build_EntryGuarded", BuildEntryGuarded());
+	
+	// QT5: phiếu thu, chặn thu vượt, chặn hủy ghi sổ khi đã thu, công nợ còn lại
+	BienXanhDebt = DemoDataServer.AcceptanceRef("Nhà hàng Hải sản Biển Xanh");
+	ReceiptDate = Date(2026, 12, 14, 16, 0, 0);
+	AddCheck(Text, "CR_OverPay", WriteFailsWith(
+		DemoDataServer.NewCashReceipt(BienXanhDebt, ReceiptDate, "Cash", BienXanhDebt.Total + 1),
+		DocumentWriteMode.Posting, "Thu vượt số còn nợ"));
+	AddCheck(Text, "CR_ZeroAmount", WriteFailsWith(
+		DemoDataServer.NewCashReceipt(BienXanhDebt, ReceiptDate, "Cash", 0),
+		DocumentWriteMode.Posting, "phải lớn hơn 0"));
+	HaiAcceptance = DemoDataServer.AcceptanceRef("Anh Nguyễn Văn Hải");
+	AddCheck(Text, "IA_UndoWithReceipt",
+		PostingChangeBlocked(HaiAcceptance, DocumentWriteMode.UndoPosting, "Hủy ghi sổ phiếu thu trước"));
+	AddCheck(Text, "IA_RepostWithReceipt",
+		PostingChangeBlocked(HaiAcceptance, DocumentWriteMode.Posting, "Hủy ghi sổ phiếu thu trước khi sửa"));
+	AddCheck(Text, "GR_UndoNegative", PostingChangeBlocked(GoodsReceiptRef(Date(2026, 6, 5, 8, 0, 0)),
+		DocumentWriteMode.UndoPosting, "Không đủ tồn kho"));
+	HoaSenAcceptance = DemoDataServer.AcceptanceRef("Trường Tiểu học Hoa Sen");
+	HoaSenBalance = DebtBalance(HoaSenAcceptance);
+	AddCheck(Text, "CS_HoaSen_IA_Half", HoaSenAcceptance.Total > 0
+		And HoaSenBalance >= HoaSenAcceptance.Total / 2 - 0.5 And HoaSenBalance <= HoaSenAcceptance.Total / 2 + 0.5);
+	AddCheck(Text, "CS_Open_4", OpenDebtCount() = 4);
+	AddCheck(Text, "CR_Count_9", DocumentCount("CashReceipt") = 9);
 
 EndProcedure
 
@@ -436,7 +459,7 @@ Function SecondOrderForQuoteRejected()
 EndFunction
 
 // Mọi bản ghi mốc lõi của biên bản Anh Hải có Period = ngày biên bản (20/06/2026 10:00). Code phải gán Period (nền tảng không tự điền).
-Function HaiFilterPeriodsAuto()
+Function HaiFilterPeriodsEqualDocDate()
 	
 	Query = New Query;
 	Query.Text =
@@ -530,6 +553,83 @@ Function EquipmentSalesInJune()
 	Selection = Query.Execute().Select();
 	Selection.Next();
 	Return Selection.Amount;
+	
+EndFunction
+
+// Thử ghi sổ lại hoặc hủy ghi sổ chứng từ đã có trong giao dịch luôn hủy. True nếu có thông báo/lỗi chứa ExpectedText
+// (khối chặn báo lỗi ngay đầu thủ tục nên không đổi dữ liệu). Cancel không ném ngoại lệ cũng tính.
+Function PostingChangeBlocked(DocumentRef, WriteMode, ExpectedText)
+	
+	GetUserMessages(True); // xóa thông báo còn tồn từ kiểm tra trước
+	ErrorText = "";
+	BeginTransaction();
+	Try
+		DocumentObject = DocumentRef.GetObject();
+		DocumentObject.Write(WriteMode);
+	Except
+		ErrorText = ErrorDescription();
+	EndTry;
+	If TransactionActive() Then
+		RollbackTransaction();
+	EndIf;
+	Found = StrFind(ErrorText, ExpectedText) > 0;
+	For Each UserMessage In GetUserMessages(True) Do
+		If StrFind(UserMessage.Text, ExpectedText) > 0 Then
+			Found = True;
+		EndIf;
+	EndDo;
+	Return Found;
+	
+EndFunction
+
+// Phiếu nhập hàng theo ngày giờ chứng từ; ref rỗng nếu không có.
+Function GoodsReceiptRef(ReceiptDate)
+	
+	Query = New Query;
+	Query.Text =
+	"SELECT TOP 1
+	|	Docs.Ref AS Ref
+	|FROM
+	|	Document.GoodsReceipt AS Docs
+	|WHERE
+	|	Docs.Date = &Date";
+	Query.SetParameter("Date", ReceiptDate);
+	Selection = Query.Execute().Select();
+	If Selection.Next() Then
+		Return Selection.Ref;
+	EndIf;
+	Return Documents.GoodsReceipt.EmptyRef();
+	
+EndFunction
+
+// Số dư công nợ hiện tại của một chứng từ nợ (0 nếu không có dòng).
+Function DebtBalance(DebtDocument)
+	
+	Query = New Query;
+	Query.Text =
+	"SELECT
+	|	ISNULL(SUM(CS.AmountBalance), 0) AS AmountBalance
+	|FROM
+	|	AccumulationRegister.CustomerSettlements.Balance(, DebtDocument = &DebtDocument) AS CS";
+	Query.SetParameter("DebtDocument", DebtDocument);
+	Selection = Query.Execute().Select();
+	Selection.Next();
+	Return Selection.AmountBalance;
+	
+EndFunction
+
+// Số chứng từ còn nợ (số dư công nợ > 0). Chọn DebtDocument để bảng ảo giữ chiều này, không gộp thành một dòng.
+Function OpenDebtCount()
+	
+	Query = New Query;
+	Query.Text =
+	"SELECT
+	|	CS.DebtDocument AS DebtDocument
+	|FROM
+	|	AccumulationRegister.CustomerSettlements.Balance(, ) AS CS
+	|WHERE
+	|	CS.AmountBalance > 0";
+	Return Query.Execute().Select().Count();
 	
 EndFunction
 

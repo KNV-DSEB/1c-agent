@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<MetaDataObject xmlns="http://v8.1c.ru/8.3/MDClasses" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:cmi="http://v8.1c.ru/8.2/managed-application/cmi" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xen="http://v8.1c.ru/8.3/xcf/enums" xmlns:xpr="http://v8.1c.ru/8.3/xcf/predef" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.20">
+	<Enum uuid="5c36d9ec-f68d-4826-80f0-059503b16c50">
+		<InternalInfo>
+			<xr:GeneratedType name="EnumRef.PaymentMethods" category="Ref">
+				<xr:TypeId>932b8826-b3a0-4b23-9ed3-a3e518f8fb13</xr:TypeId>
+				<xr:ValueId>fac13eed-a3f4-4871-af06-cb75a9092081</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="EnumManager.PaymentMethods" category="Manager">
+				<xr:TypeId>0a14e63d-bcf3-489c-99ef-3fcd75aeb67a</xr:TypeId>
+				<xr:ValueId>cf1966a0-2c2f-41af-838c-39edd248f842</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="EnumList.PaymentMethods" category="List">
+				<xr:TypeId>7c9fe799-1e82-4ffb-a08a-d7f334fffd7d</xr:TypeId>
+				<xr:ValueId>05f55970-0692-4ce1-a913-85f63f3b4c27</xr:ValueId>
+			</xr:GeneratedType>
+		</InternalInfo>
+		<Properties>
+			<Name>PaymentMethods</Name>
+			<Synonym>
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Hình thức thanh toán</v8:content>
+				</v8:item>
+			</Synonym>
+			<Comment/>
+			<UseStandardCommands>false</UseStandardCommands>
+			<Characteristics/>
+			<QuickChoice>true</QuickChoice>
+			<ChoiceMode>BothWays</ChoiceMode>
+			<DefaultListForm/>
+			<DefaultChoiceForm/>
+			<AuxiliaryListForm/>
+			<AuxiliaryChoiceForm/>
+			<ListPresentation/>
+			<ExtendedListPresentation/>
+			<Explanation/>
+			<ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput>
+		</Properties>
+		<ChildObjects><EnumValue uuid="4be871f0-0b54-444c-89a2-35e88d0e4ac6"><Properties><Name>Cash</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Tiền mặt</v8:content></v8:item></Synonym><Comment/></Properties></EnumValue><EnumValue uuid="26487db9-ebde-41db-a093-ab85b34fd244"><Properties><Name>BankTransfer</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Chuyển khoản</v8:content></v8:item></Synonym><Comment/></Properties></EnumValue></ChildObjects>
+	</Enum>
+</MetaDataObject>

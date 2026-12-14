@@ -159,7 +159,7 @@ Values = InformationRegisters.TuitionPrices.GetLast(Date, Filter);
 Price = Values.Price;
 ```
 
-## 7. Nạp dữ liệu mẫu (CommonModule `DemoDataServer`: Server = true, ServerCall = true)
+## 7. Nạp dữ liệu mẫu (CommonModule `DemoDataServer`: chỉ Server, không ServerCall)
 
 ```bsl
 #Region Public
@@ -257,21 +257,26 @@ EndProcedure
 
 Không gán `User.Password` (đề yêu cầu không mật khẩu).
 
+`DemoDataServer` chỉ Server (không ServerCall) nên client không gọi trực tiếp được. Điểm vào duy nhất là CommonModule
+`BuildServerCall` (Server + ServerCall): `FillAll`, `WriteRecordCounts`, mỗi thủ tục kiểm `AccessRight("Administration", Metadata)`
+rồi mới gọi `DemoDataServer`.
+
 Tự kiểm (`Check<TAB>Tên<TAB>PASS|FAIL`) nằm ở CommonModule `SelfCheckServer`, thủ tục `RunChecks`; `DemoDataServer.WriteRecordCounts` gọi nó. Thêm kiểm mới vào đó, không vào `DemoDataServer`.
 
 ## 8. Chạy tự động khi build (Ext/ManagedApplicationModule.bsl)
 
 Build gọi `1cv8 ENTERPRISE ... /C "SeedDemoData;<đường dẫn file đếm>"` hoặc `/C "RecordCounts;<file>"`.
+`OnStart` gọi `BuildServerCall` (đã kiểm `AccessRight("Administration", Metadata)`), không gọi `DemoDataServer` trực tiếp.
 
 ```bsl
 Procedure OnStart()
 	If StrStartsWith(LaunchParameter, "SeedDemoData") Or StrStartsWith(LaunchParameter, "RecordCounts") Then
 		Parts = StrSplit(LaunchParameter, ";");
 		If Parts[0] = "SeedDemoData" Then
-			DemoDataServer.FillAll();
+			BuildServerCall.FillAll();
 		EndIf;
 		If Parts.Count() > 1 Then
-			DemoDataServer.WriteRecordCounts(Parts[1]);
+			BuildServerCall.WriteRecordCounts(Parts[1]);
 		EndIf;
 		Exit(False);
 	EndIf;

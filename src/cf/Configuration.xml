@@ -283,11 +283,13 @@
 			<Document>GoodsIssue</Document>
 			<Document>InstallationAcceptance</Document>
 			<Document>MaintenanceOrder</Document>
+			<Document>CashReceipt</Document>
 			<Enum>ItemTypes</Enum>
 			<Enum>CustomerTypes</Enum>
 			<Enum>QuotationStatuses</Enum>
 			<Enum>RevenueStreams</Enum>
 			<Enum>MaintenanceStatuses</Enum>
+			<Enum>PaymentMethods</Enum>
 			<Report>StockAndFilterDemand</Report>
 			<DataProcessor>SystemSettings</DataProcessor>
 			<InformationRegister>ItemPrices</InformationRegister>

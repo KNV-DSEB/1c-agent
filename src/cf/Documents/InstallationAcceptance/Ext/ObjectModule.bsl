@@ -73,7 +73,11 @@ Procedure Posting(Cancel, PostingMode)
 		PostingServer.ReportError("Phiếu xuất kho này đã có biên bản nghiệm thu được ghi sổ.", Cancel);
 		Return;
 	EndIf;
-	// TODO(QT5): HasPostedReceipts khi có CashReceipt: ghi sổ lại biên bản đã thu tiền có thể làm công nợ âm
+	// ghi sổ lại biên bản đã thu tiền có thể làm công nợ âm
+	If PostingServer.HasPostedReceipts(Ref) Then
+		PostingServer.ReportError("Biên bản đã có phiếu thu. Hủy ghi sổ phiếu thu trước khi sửa.", Cancel);
+		Return;
+	EndIf;
 
 	RegisterRecords.CustomerSettlements.Write = True;
 	Record = RegisterRecords.CustomerSettlements.Add();
@@ -111,7 +115,14 @@ Procedure Posting(Cancel, PostingMode)
 
 EndProcedure
 
-// TODO(QT5): UndoPosting chặn hủy ghi sổ khi đã có phiếu thu (HasPostedReceipts) khi có CashReceipt
+// Hủy ghi sổ: chặn khi đã có phiếu thu
+Procedure UndoPosting(Cancel)
+	
+	If PostingServer.HasPostedReceipts(Ref) Then
+		PostingServer.ReportError("Biên bản đã có phiếu thu. Hủy ghi sổ phiếu thu trước.", Cancel);
+	EndIf;
+	
+EndProcedure
 
 #EndRegion
 

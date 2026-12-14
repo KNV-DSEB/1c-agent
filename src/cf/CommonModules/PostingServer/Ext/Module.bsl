@@ -63,6 +63,21 @@ Function OtherPostedExists(DocumentName, BasisField, Basis, Ref) Export
 	
 EndFunction
 
-// TODO(QT5): HasPostedReceipts(DebtDocument) khi có CashReceipt
+// Chứng từ công nợ đã có phiếu thu đã ghi sổ hay chưa
+Function HasPostedReceipts(DebtDocument) Export
+	
+	Query = New Query;
+	Query.Text =
+	"SELECT TOP 1
+	|	CR.Ref AS Ref
+	|FROM
+	|	Document.CashReceipt AS CR
+	|WHERE
+	|	CR.DebtDocument = &DebtDocument
+	|	AND CR.Posted";
+	Query.SetParameter("DebtDocument", DebtDocument);
+	Return Not Query.Execute().IsEmpty();
+	
+EndFunction
 
 #EndRegion
