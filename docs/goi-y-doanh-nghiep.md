@@ -59,4 +59,10 @@ Tiêu chí để chọn:
 Có thể là doanh nghiệp có thật mà đội có số liệu thực tế (ví dụ nơi thực tập). Điền cùng khung trên rồi gọi
 `/chon-doanh-nghiep` để agent `business-analyst` kiểm tra theo 6 tiêu chí.
 
-**Quyết định của đội:** _(điền sau khi chốt, kèm ngày)_
+**Quyết định của đội:** 2026-12-14. Chọn doanh nghiệp có thật **Công ty TNHH Công nghệ Xử lý Nước sạch Hải Phòng**
+(MST 0201110299), hướng **"dựng sát thực tế"**: đội không có số liệu nội bộ, nên quy trình và quy mô là giả định hợp lý,
+dữ liệu mẫu là mô phỏng. Mô hình: phân phối thiết bị lọc nước, lắp đặt, bảo trì/thay lõi định kỳ; khách B2C (hộ gia
+đình) và B2B (nhà hàng, trường học, bệnh viện, nhà máy). Lý do theo 6 tiêu chí: giá bán và mốc thay lõi từng thiết bị
+thay đổi theo thời gian (IR), tồn kho và công nợ tăng giảm (AR), 5 bộ phận / 6 vai trò, chuỗi Báo giá → Đơn hàng →
+Phiếu xuất kho → Biên bản nghiệm thu → Phiếu thu; nghiệp vụ phân phối – dịch vụ dễ giải thích; khối lượng dự kiến
+10 Catalog, 7 Document, 4 register, 5 báo cáo, 6 vai trò. Chi tiết: `docs/design/business-spec.md`.

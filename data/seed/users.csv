@@ -1,2 +1,8 @@
 Name,FullName,Roles,Department
-Admin,Quản trị hệ thống,FullRights,IT
+Admin,Quản trị hệ thống,FullRights;SystemAdministrator;InteractiveOpenExtReportsAndDataProcessors,Hành chính – IT
+GiamDoc,Trần Minh Đức (Giám đốc),Director;ApproveQuotations,Ban giám đốc
+KinhDoanh,Nguyễn Thị Lan (Kinh doanh),Sales,Kinh doanh
+TruongKyThuat,Vũ Đình Khôi (Trưởng kỹ thuật),TechLead,Kỹ thuật
+KyThuatVien,Đỗ Văn Nam (Kỹ thuật viên),Technician,Kỹ thuật
+ThuKho,Bùi Thị Mai (Thủ kho),Warehouse,Kho
+KeToan,Đặng Thu Trang (Kế toán),Accountant,Kế toán
