@@ -281,10 +281,12 @@
 			<Document>SalesOrder</Document>
 			<Document>GoodsIssue</Document>
 			<Document>InstallationAcceptance</Document>
+			<Document>MaintenanceOrder</Document>
 			<Enum>ItemTypes</Enum>
 			<Enum>CustomerTypes</Enum>
 			<Enum>QuotationStatuses</Enum>
 			<Enum>RevenueStreams</Enum>
+			<Enum>MaintenanceStatuses</Enum>
 			<Report>StockAndFilterDemand</Report>
 			<DataProcessor>SystemSettings</DataProcessor>
 			<InformationRegister>ItemPrices</InformationRegister>

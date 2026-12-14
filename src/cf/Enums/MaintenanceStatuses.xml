@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<MetaDataObject xmlns="http://v8.1c.ru/8.3/MDClasses" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:cmi="http://v8.1c.ru/8.2/managed-application/cmi" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xen="http://v8.1c.ru/8.3/xcf/enums" xmlns:xpr="http://v8.1c.ru/8.3/xcf/predef" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.20">
+	<Enum uuid="111157c1-fe19-4e96-9e08-227308e10621">
+		<InternalInfo>
+			<xr:GeneratedType name="EnumRef.MaintenanceStatuses" category="Ref">
+				<xr:TypeId>8215fc1a-6ef5-43a0-bd24-5173ed0788fd</xr:TypeId>
+				<xr:ValueId>8f433030-783b-4703-a404-d9d4ee065352</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="EnumManager.MaintenanceStatuses" category="Manager">
+				<xr:TypeId>f044e01e-52e5-4e66-b512-c5ace01d366f</xr:TypeId>
+				<xr:ValueId>632b8605-8dab-487b-be2d-31cfcd2b85e2</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="EnumList.MaintenanceStatuses" category="List">
+				<xr:TypeId>038feade-ee51-49ba-bb78-fa5d96b3fee4</xr:TypeId>
+				<xr:ValueId>e6c7c1f4-e656-408a-b6f3-d69e73292c31</xr:ValueId>
+			</xr:GeneratedType>
+		</InternalInfo>
+		<Properties>
+			<Name>MaintenanceStatuses</Name>
+			<Synonym>
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Trạng thái phiếu bảo trì</v8:content>
+				</v8:item>
+			</Synonym>
+			<Comment/>
+			<UseStandardCommands>false</UseStandardCommands>
+			<Characteristics/>
+			<QuickChoice>true</QuickChoice>
+			<ChoiceMode>BothWays</ChoiceMode>
+			<DefaultListForm/>
+			<DefaultChoiceForm/>
+			<AuxiliaryListForm/>
+			<AuxiliaryChoiceForm/>
+			<ListPresentation/>
+			<ExtendedListPresentation/>
+			<Explanation/>
+			<ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput>
+		</Properties>
+		<ChildObjects><EnumValue uuid="8b1f8cd0-b98b-46a7-9b2a-844d28eccf73"><Properties><Name>Planned</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Kế hoạch</v8:content></v8:item></Synonym><Comment/></Properties></EnumValue><EnumValue uuid="9f417906-40bd-4d2a-bdfa-9d05a04c380e"><Properties><Name>Completed</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Hoàn thành</v8:content></v8:item></Synonym><Comment/></Properties></EnumValue><EnumValue uuid="7d4c140b-1800-4d30-b223-582189ee3426"><Properties><Name>Cancelled</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Hủy</v8:content></v8:item></Synonym><Comment/></Properties></EnumValue></ChildObjects>
+	</Enum>
+</MetaDataObject>

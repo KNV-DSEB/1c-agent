@@ -200,6 +200,53 @@ Function EquipmentRef(Serial) Export
 	
 EndFunction
 
+// Phiếu bảo trì chưa ghi cho thẻ thiết bị theo serial: Status = tên giá trị MaintenanceStatuses ("Planned", "Completed"),
+// LinesText dạng "Mặt hàng:số lượng;..." (số lượng mặc định 1). Giá, tổng tiền, hạn thanh toán do BeforeWrite tính.
+Function NewMaintenance(Serial, MaintenanceDate, Status, LinesText) Export
+	
+	Card = EquipmentRef(Serial);
+	Doc = Documents.MaintenanceOrder.CreateDocument();
+	Doc.Date = MaintenanceDate;
+	Doc.Equipment = Card;
+	Doc.Customer = Card.Owner;
+	Doc.PlannedDate = BegOfDay(MaintenanceDate);
+	Doc.Status = Enums.MaintenanceStatuses[Status];
+	For Each LineText In StrSplit(LinesText, ";", False) Do
+		Parts = StrSplit(LineText, ":");
+		Row = Doc.Lines.Add();
+		Row.Item = ItemRef(Parts[0]);
+		Row.Quantity = ?(Parts.Count() > 1, Number(Parts[1]), 1);
+	EndDo;
+	Return Doc;
+	
+EndFunction
+
+// Phiếu bảo trì của khách hàng theo tên, trong ngày MaintenanceDate (giờ bỏ qua); ref rỗng nếu chưa có.
+Function MaintenanceRef(CustomerDescription, MaintenanceDate) Export
+	
+	Query = New Query;
+	Query.Text =
+	"SELECT TOP 1
+	|	Docs.Ref AS Ref
+	|FROM
+	|	Document.MaintenanceOrder AS Docs
+	|WHERE
+	|	Docs.Customer = &Customer
+	|	AND Docs.Date BETWEEN &Begin AND &End
+	|
+	|ORDER BY
+	|	Docs.Date DESC";
+	Query.SetParameter("Customer", CustomerRef(CustomerDescription));
+	Query.SetParameter("Begin", BegOfDay(MaintenanceDate));
+	Query.SetParameter("End", EndOfDay(MaintenanceDate));
+	Selection = Query.Execute().Select();
+	If Selection.Next() Then
+		Return Selection.Ref;
+	EndIf;
+	Return Documents.MaintenanceOrder.EmptyRef();
+	
+EndFunction
+
 #EndRegion
 
 #Region Private
@@ -442,6 +489,7 @@ Procedure FillDocuments()
 	FillGoodsReceipts();
 	FillQuotationsAndOrders();
 	FillIssuesAndAcceptances();
+	FillMaintenanceOrders();
 	
 EndProcedure
 
@@ -558,6 +606,39 @@ Procedure FillIssuesAndAcceptances()
 		EndDo;
 		Acceptance.CreateEquipmentCards();
 		Acceptance.Write(DocumentWriteMode.Posting);
+	EndDo;
+	
+EndProcedure
+
+// Phiếu bảo trì 10:00 (seed-plan "Bảo trì"), ghi theo thứ tự ngày: Hoàn thành thì ghi sổ, Kế hoạch thì chỉ lưu.
+// Serial thẻ thiết bị | Ngày (Hoàn thành: ngày thực hiện; Kế hoạch: ngày hẹn) | Trạng thái | Kỹ thuật viên | Dòng "Mặt hàng:số lượng" | TDS trước | TDS sau.
+// Phiếu Kế hoạch lập ngày 14/12/2026 (ngày BTC chuẩn bị lịch), chưa có chỉ số TDS.
+Procedure FillMaintenanceOrders()
+	
+	Rows = New Array;
+	Rows.Add("HP-2026-0001|2026-09-20|Completed|Đỗ Văn Nam|Lõi PP 5 micron;Công thay lõi|98|9"); // Anh Hải
+	Rows.Add("HP-2026-0002|2026-10-15|Completed|Hoàng Văn Tùng|Lõi PP 5 micron;Công thay lõi|112|12"); // Trường Hoa Sen
+	Rows.Add("HP-2026-0001|2026-11-15|Completed|Đỗ Văn Nam|Vệ sinh màng RO;Kiểm tra chỉ số TDS|105|8"); // Anh Hải
+	Rows.Add("HP-2026-0004|2026-12-05|Completed|Hoàng Văn Tùng|Kiểm tra chỉ số TDS|88|7"); // Phòng khám An Tâm
+	Rows.Add("HP-2026-0001|2026-12-10|Completed|Đỗ Văn Nam|Lõi PP 5 micron;Công thay lõi|92|6"); // Anh Hải, thay PP sớm
+	Rows.Add("HP-2026-0003|2026-12-12|Completed|Đỗ Văn Nam|Kiểm tra chỉ số TDS|118|10"); // Chị Hoa, không thay PP
+	Rows.Add("HP-2026-0003|2026-12-16|Planned|Đỗ Văn Nam|Lõi PP 5 micron||"); // Chị Hoa
+	Rows.Add("HP-2026-0004|2026-12-18|Planned|Hoàng Văn Tùng|Lõi PP 5 micron||"); // Phòng khám An Tâm
+	Rows.Add("HP-2026-0005|2026-12-28|Planned|Hoàng Văn Tùng|Lõi PP 5 micron||"); // Anh Vinh
+	
+	For Each RowText In Rows Do
+		Parts = StrSplit(RowText, "|", True);
+		IsCompleted = (Parts[2] = "Completed");
+		Doc = NewMaintenance(Parts[0], DateFromText(?(IsCompleted, Parts[1], "2026-12-14"), 10, 0), Parts[2], Parts[4]);
+		Doc.PlannedDate = DateFromText(Parts[1], 0, 0);
+		Doc.Technician = EmployeeRef(Parts[3]);
+		If IsCompleted Then
+			Doc.TDSBefore = Number(Parts[5]);
+			Doc.TDSAfter = Number(Parts[6]);
+			Doc.Write(DocumentWriteMode.Posting);
+		Else
+			Doc.Write();
+		EndIf;
 	EndDo;
 	
 EndProcedure

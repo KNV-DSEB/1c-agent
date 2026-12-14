@@ -27,7 +27,7 @@ Procedure RunChecks(Text) Export
 		WriteFailsWith(DemoDataServer.NewReceipt("Lắp đặt máy gia đình", 1), DocumentWriteMode.Posting, "dịch vụ không nhập kho"));
 	AddCheck(Text, "GR_ZeroRejected",
 		WriteFailsWith(DemoDataServer.NewReceipt("Lõi PP 5 micron", 0), DocumentWriteMode.Posting, "phải lớn hơn 0"));
-	AddCheck(Text, "Stock_PP_110", StockQuantity("Lõi PP 5 micron") = 110);
+	AddCheck(Text, "Stock_PP_107", StockQuantity("Lõi PP 5 micron") = 107); // 110 nhập - 3 lần thay lõi (QT4)
 	AddCheck(Text, "Stock_CTO_0", StockQuantity("Lõi than nén CTO") = 0);
 	
 	// R2: báo cáo tồn kho chạy được trên dữ liệu mẫu
@@ -79,7 +79,7 @@ Procedure RunChecks(Text) Export
 	AddCheck(Text, "GI_SecondForOrder", SecondGoodsIssueRejected());
 	AddCheck(Text, "IA_NoEquipment", AcceptanceWithoutCardRejected());
 	AddCheck(Text, "IA_SplitUnits", AcceptanceSplitsUnits());
-	AddCheck(Text, "FR_Hai_GAC_20Dec", HaiGacDueDate() = Date(2026, 12, 20));
+	AddCheck(Text, "FR_Hai_GAC_20Dec", HaiDueDate("Lõi than hoạt tính GAC") = Date(2026, 12, 20));
 	AddCheck(Text, "CS_BienXanh_Open", BienXanhDebtIsOpen());
 	AddCheck(Text, "Stock_RO9_5", StockQuantity("Máy lọc RO 9 lõi gia đình") = 5);
 	AddCheck(Text, "Stock_5050_0", StockQuantity("Máy lọc RO bán công nghiệp 50 L/h") = 0);
@@ -100,6 +100,20 @@ Procedure RunChecks(Text) Export
 		AccessRight("Update", Metadata.InformationRegisters.ItemPrices, Metadata.Roles.Director));
 	AddCheck(Text, "Role_Accountant_NoUpdateGR",
 		Not AccessRight("Update", GoodsReceiptMeta, Metadata.Roles.Accountant));
+	
+	// QT4: phiếu bảo trì – thay lõi
+	AddCheck(Text, "MO_PlannedNoPost", WriteFailsWith(
+		DemoDataServer.NewMaintenance("HP-2026-0003", Date(2026, 12, 14, 11, 0, 0), "Planned", "Lõi PP 5 micron"),
+		DocumentWriteMode.Posting, "Chỉ ghi sổ phiếu bảo trì ở trạng thái Hoàn thành"));
+	AddCheck(Text, "MO_FilterNotInModel", WriteFailsWith(
+		DemoDataServer.NewMaintenance("HP-2026-0005", Date(2026, 12, 14, 11, 0, 0), "Completed", "Lõi than hoạt tính GAC"),
+		DocumentWriteMode.Posting, "lõi không thuộc cấu hình"));
+	AddCheck(Text, "MO_BeforeAcceptance", WriteFailsWith(
+		DemoDataServer.NewMaintenance("HP-2026-0001", Date(2026, 6, 1, 10, 0, 0), "Completed", "Lõi PP 5 micron"),
+		DocumentWriteMode.Posting, "trước ngày nghiệm thu"));
+	AddCheck(Text, "FR_Hai_PP_10Mar2027", HaiDueDate("Lõi PP 5 micron") = Date(2027, 3, 10));
+	AddCheck(Text, "MO_Count_9", DocumentCount("MaintenanceOrder") = 9);
+	AddCheck(Text, "MO_Posted_6", PostedMaintenanceCount() = 6);
 
 EndProcedure
 
@@ -406,8 +420,8 @@ Function AcceptanceSplitsUnits()
 	
 EndFunction
 
-// Hạn thay kế tiếp của lõi GAC trên máy của Anh Hải (lát cắt cuối); Undefined nếu chưa có bản ghi.
-Function HaiGacDueDate()
+// Hạn thay kế tiếp của một lõi trên máy của Anh Hải (lát cắt cuối); Undefined nếu chưa có bản ghi.
+Function HaiDueDate(FilterDescription)
 	
 	Query = New Query;
 	Query.Text =
@@ -416,12 +430,22 @@ Function HaiGacDueDate()
 	|FROM
 	|	InformationRegister.FilterReplacements.SliceLast(, Equipment = &Equipment AND Filter = &Filter) AS FR";
 	Query.SetParameter("Equipment", DemoDataServer.EquipmentRef("HP-2026-0001"));
-	Query.SetParameter("Filter", DemoDataServer.ItemRef("Lõi than hoạt tính GAC"));
+	Query.SetParameter("Filter", DemoDataServer.ItemRef(FilterDescription));
 	Selection = Query.Execute().Select();
 	If Selection.Next() Then
 		Return Selection.NextDueDate;
 	EndIf;
 	Return Undefined;
+	
+EndFunction
+
+// Số phiếu bảo trì đã ghi sổ.
+Function PostedMaintenanceCount()
+	
+	Query = New Query("SELECT COUNT(*) AS Cnt FROM Document.MaintenanceOrder AS Docs WHERE Docs.Posted");
+	Selection = Query.Execute().Select();
+	Selection.Next();
+	Return Selection.Cnt;
 	
 EndFunction
 

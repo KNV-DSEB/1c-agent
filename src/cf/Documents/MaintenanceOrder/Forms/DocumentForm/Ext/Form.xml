@@ -1,0 +1,133 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Form xmlns="http://v8.1c.ru/8.3/xcf/logform" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:dcscor="http://v8.1c.ru/8.1/data-composition-system/core" xmlns:dcssch="http://v8.1c.ru/8.1/data-composition-system/schema" xmlns:dcsset="http://v8.1c.ru/8.1/data-composition-system/settings" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.20">
+	<AutoTime>CurrentOrLast</AutoTime>
+	<UsePostingMode>Auto</UsePostingMode>
+	<RepostOnWrite>true</RepostOnWrite>
+	<AutoCommandBar name="FormCommandBar" id="-1"/>
+	<ChildItems>
+		<InputField name="Number" id="1">
+			<DataPath>Object.Number</DataPath>
+			<ContextMenu name="NumberContextMenu" id="2"/>
+			<ExtendedTooltip name="NumberExtendedTooltip" id="3"/>
+		</InputField>
+		<InputField name="Date" id="4">
+			<DataPath>Object.Date</DataPath>
+			<ContextMenu name="DateContextMenu" id="5"/>
+			<ExtendedTooltip name="DateExtendedTooltip" id="6"/>
+		</InputField>
+		<InputField name="Equipment" id="7">
+			<DataPath>Object.Equipment</DataPath>
+			<ContextMenu name="EquipmentContextMenu" id="8"/>
+			<ExtendedTooltip name="EquipmentExtendedTooltip" id="9"/>
+		</InputField>
+		<InputField name="Customer" id="10">
+			<DataPath>Object.Customer</DataPath>
+			<ContextMenu name="CustomerContextMenu" id="11"/>
+			<ExtendedTooltip name="CustomerExtendedTooltip" id="12"/>
+		</InputField>
+		<InputField name="Technician" id="13">
+			<DataPath>Object.Technician</DataPath>
+			<ContextMenu name="TechnicianContextMenu" id="14"/>
+			<ExtendedTooltip name="TechnicianExtendedTooltip" id="15"/>
+		</InputField>
+		<InputField name="PlannedDate" id="16">
+			<DataPath>Object.PlannedDate</DataPath>
+			<ContextMenu name="PlannedDateContextMenu" id="17"/>
+			<ExtendedTooltip name="PlannedDateExtendedTooltip" id="18"/>
+		</InputField>
+		<InputField name="Status" id="19">
+			<DataPath>Object.Status</DataPath>
+			<ContextMenu name="StatusContextMenu" id="20"/>
+			<ExtendedTooltip name="StatusExtendedTooltip" id="21"/>
+			<Events>
+				<Event name="OnChange">StatusOnChange</Event>
+			</Events>
+		</InputField>
+		<InputField name="TDSBefore" id="22">
+			<DataPath>Object.TDSBefore</DataPath>
+			<ContextMenu name="TDSBeforeContextMenu" id="23"/>
+			<ExtendedTooltip name="TDSBeforeExtendedTooltip" id="24"/>
+		</InputField>
+		<InputField name="TDSAfter" id="25">
+			<DataPath>Object.TDSAfter</DataPath>
+			<ContextMenu name="TDSAfterContextMenu" id="26"/>
+			<ExtendedTooltip name="TDSAfterExtendedTooltip" id="27"/>
+		</InputField>
+		<InputField name="PaymentDueDate" id="28">
+			<DataPath>Object.PaymentDueDate</DataPath>
+			<ReadOnly>true</ReadOnly>
+			<ContextMenu name="PaymentDueDateContextMenu" id="29"/>
+			<ExtendedTooltip name="PaymentDueDateExtendedTooltip" id="30"/>
+		</InputField>
+		<InputField name="Total" id="31">
+			<DataPath>Object.Total</DataPath>
+			<ReadOnly>true</ReadOnly>
+			<ContextMenu name="TotalContextMenu" id="32"/>
+			<ExtendedTooltip name="TotalExtendedTooltip" id="33"/>
+		</InputField>
+		<Table name="Lines" id="34">
+			<DataPath>Object.Lines</DataPath>
+			<RowFilter xsi:nil="true"/>
+			<ContextMenu name="LinesContextMenu" id="35"/>
+			<AutoCommandBar name="LinesCommandBar" id="36"/>
+			<ExtendedTooltip name="LinesExtendedTooltip" id="37"/>
+			<SearchStringAddition name="LinesSearchString" id="38">
+				<AdditionSource>
+					<Item>Lines</Item>
+					<Type>SearchStringRepresentation</Type>
+				</AdditionSource>
+				<ContextMenu name="LinesSearchStringContextMenu" id="39"/>
+				<ExtendedTooltip name="LinesSearchStringExtendedTooltip" id="40"/>
+			</SearchStringAddition>
+			<ViewStatusAddition name="LinesViewStatus" id="41">
+				<AdditionSource>
+					<Item>Lines</Item>
+					<Type>ViewStatusRepresentation</Type>
+				</AdditionSource>
+				<ContextMenu name="LinesViewStatusContextMenu" id="42"/>
+				<ExtendedTooltip name="LinesViewStatusExtendedTooltip" id="43"/>
+			</ViewStatusAddition>
+			<SearchControlAddition name="LinesSearchControl" id="44">
+				<AdditionSource>
+					<Item>Lines</Item>
+					<Type>SearchControl</Type>
+				</AdditionSource>
+				<ContextMenu name="LinesSearchControlContextMenu" id="45"/>
+				<ExtendedTooltip name="LinesSearchControlExtendedTooltip" id="46"/>
+			</SearchControlAddition>
+			<ChildItems>
+				<InputField name="LinesItem" id="47">
+					<DataPath>Object.Lines.Item</DataPath>
+					<ContextMenu name="LinesItemContextMenu" id="48"/>
+					<ExtendedTooltip name="LinesItemExtendedTooltip" id="49"/>
+				</InputField>
+				<InputField name="LinesQuantity" id="50">
+					<DataPath>Object.Lines.Quantity</DataPath>
+					<ContextMenu name="LinesQuantityContextMenu" id="51"/>
+					<ExtendedTooltip name="LinesQuantityExtendedTooltip" id="52"/>
+				</InputField>
+				<InputField name="LinesPrice" id="53">
+					<DataPath>Object.Lines.Price</DataPath>
+					<ReadOnly>true</ReadOnly>
+					<ContextMenu name="LinesPriceContextMenu" id="54"/>
+					<ExtendedTooltip name="LinesPriceExtendedTooltip" id="55"/>
+				</InputField>
+				<InputField name="LinesAmount" id="56">
+					<DataPath>Object.Lines.Amount</DataPath>
+					<ReadOnly>true</ReadOnly>
+					<ContextMenu name="LinesAmountContextMenu" id="57"/>
+					<ExtendedTooltip name="LinesAmountExtendedTooltip" id="58"/>
+				</InputField>
+			</ChildItems>
+		</Table>
+	</ChildItems>
+	<Attributes>
+		<Attribute name="Object" id="1">
+			<Type>
+				<v8:Type>cfg:DocumentObject.MaintenanceOrder</v8:Type>
+			</Type>
+			<MainAttribute>true</MainAttribute>
+			<SavedData>true</SavedData>
+		</Attribute>
+	</Attributes>
+</Form>
