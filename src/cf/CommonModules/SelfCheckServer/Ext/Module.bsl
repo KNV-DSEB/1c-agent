@@ -57,6 +57,19 @@ Procedure RunChecks(Text) Export
 	AddCheck(Text, "Const_Threshold_10", Constants.DiscountApprovalThreshold.Get() = 10
 		And Constants.DueWarningDays.Get() = 14);
 	AddCheck(Text, "Customers_8", CustomerCount() = 8);
+	
+	// QT3: báo giá có duyệt chiết khấu, đơn hàng
+	Statuses = Enums.QuotationStatuses;
+	AddCheck(Text, "Quote_PriceAuto", QuotePriceAuto());
+	AddCheck(Text, "Quote_EditResetsApproval",
+		Documents.Quotation.NextStatus(Statuses.Approved, Statuses.Approved, True, False) = Statuses.PendingApproval);
+	AddCheck(Text, "Quote_NonApproverCannotApprove",
+		Documents.Quotation.NextStatus(Statuses.Draft, Statuses.Approved, True, False) = Undefined);
+	AddCheck(Text, "Quote_ApproverPending",
+		Documents.Quotation.NextStatus(Statuses.Draft, Statuses.Draft, True, True) = Statuses.PendingApproval);
+	AddCheck(Text, "SO_BlockedByPending", OrderBlockedByPendingQuotation());
+	AddCheck(Text, "Quote_Count_8", DocumentCount("Quotation") = 8);
+	AddCheck(Text, "SO_Count_6", DocumentCount("SalesOrder") = 6);
 
 EndProcedure
 
@@ -165,6 +178,58 @@ Function CustomerCount()
 	Selection = Query.Execute().Select();
 	Selection.Next();
 	Return Selection.Cnt;
+	
+EndFunction
+
+// Số chứng từ đã ghi của một loại (tên tài liệu trong metadata).
+Function DocumentCount(DocumentName)
+	
+	Query = New Query("SELECT COUNT(*) AS Cnt FROM Document." + DocumentName);
+	Selection = Query.Execute().Select();
+	Selection.Next();
+	Return Selection.Cnt;
+	
+EndFunction
+
+// Báo giá ngày 15/06/2026, dòng Lõi PP 5 micron số lượng 2: ghi xong giá tự lấy 120000, thành tiền 240000. Giao dịch luôn hủy.
+Function QuotePriceAuto()
+	
+	Doc = DemoDataServer.NewQuotation("Anh Nguyễn Văn Hải", Date(2026, 6, 15, 9, 0, 0), "Lõi PP 5 micron:2:0");
+	Passed = False;
+	BeginTransaction();
+	Try
+		Doc.Write();
+		Passed = Doc.Lines[0].Price = 120000 And Doc.Lines[0].Amount = 240000 And Doc.Total = 240000;
+	Except
+		Passed = False;
+	EndTry;
+	If TransactionActive() Then
+		RollbackTransaction();
+	EndIf;
+	Return Passed;
+	
+EndFunction
+
+// Đơn hàng trỏ tới báo giá chiết khấu 15% còn Chờ duyệt bị chặn. Báo giá tạm chỉ tồn tại trong giao dịch bị hủy.
+Function OrderBlockedByPendingQuotation()
+	
+	Passed = False;
+	BeginTransaction();
+	Try
+		Quote = DemoDataServer.NewQuotation("Chị Phạm Thu Hằng", Date(2026, 12, 6, 9, 0, 0), "Máy lọc RO 9 lõi gia đình:1:15");
+		Quote.Write();
+		Order = Documents.SalesOrder.CreateDocument();
+		Order.Date = Date(2026, 12, 6, 9, 30, 0);
+		Order.Quotation = Quote.Ref;
+		Passed = Quote.Status = Enums.QuotationStatuses.PendingApproval
+			And WriteFailsWith(Order, Undefined, "chưa được Giám đốc duyệt");
+	Except
+		Passed = False;
+	EndTry;
+	If TransactionActive() Then
+		RollbackTransaction();
+	EndIf;
+	Return Passed;
 	
 EndFunction
 

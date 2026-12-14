@@ -3,7 +3,7 @@
 	<Form uuid="2b43320a-f593-4159-907f-8ce11b2a225b">
 		<Properties>
 			<Name>Form</Name>
-			<Synonym/>
+			<Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Tham số hệ thống</v8:content></v8:item></Synonym>
 			<Comment/>
 			<FormType>Managed</FormType>
 			<IncludeHelpInContents>false</IncludeHelpInContents>

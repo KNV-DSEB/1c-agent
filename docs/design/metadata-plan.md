@@ -777,6 +777,8 @@ EndProcedure
 
 ### Quotation — Object module
 
+Posting = Deny. Quyết định trạng thái nằm trong hàm của Manager module (`NextStatus`, bên dưới) để kiểm tra tự động được.
+
 ```bsl
 #Region EventHandlers
 
@@ -792,6 +794,9 @@ EndProcedure
 
 // Tính lại giá theo ngày báo giá; kiểm soát trạng thái duyệt
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
+	If DataExchange.Load Then
+		Return;
+	EndIf;
 	PriceDate = ?(ValueIsFilled(Date), Date, CurrentSessionDate());
 	Threshold = Constants.DiscountApprovalThreshold.Get();
 	NeedsApproval = False;
@@ -804,27 +809,49 @@ Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 	EndDo;
 	Total = Lines.Total("Amount");
 
-	If Not (IsInRole("ApproveQuotations") Or IsInRole("FullRights")) Then
-		// Ref.Status là giá trị đang lưu trong CSDL (trước lần ghi này)
-		OldStatus = ?(IsNew(), Enums.QuotationStatuses.Draft, Ref.Status);
-		If Status <> OldStatus
-			And (Status = Enums.QuotationStatuses.Approved Or Status = Enums.QuotationStatuses.Rejected) Then
-			PostingServer.ReportError("Chỉ Giám đốc được duyệt hoặc từ chối báo giá.", Cancel);
-			Return;
+	// Ref.Status là giá trị đang lưu trong CSDL (trước lần ghi này)
+	OldStatus = ?(IsNew(), Enums.QuotationStatuses.Draft, Ref.Status);
+	IsApprover = IsInRole("ApproveQuotations") Or IsInRole("FullRights");
+	NewStatus = Documents.Quotation.NextStatus(OldStatus, Status, NeedsApproval, IsApprover);
+	If NewStatus = Undefined Then
+		PostingServer.ReportError("Chỉ Giám đốc được duyệt hoặc từ chối báo giá.", Cancel);
+		Return;
+	EndIf;
+	Status = NewStatus;
+EndProcedure
+
+#EndRegion
+```
+
+### Quotation — Manager module
+
+```bsl
+#Region Public
+
+// Trạng thái báo giá sau khi ghi, hoặc Undefined nếu chuyển trạng thái bị cấm.
+Function NextStatus(OldStatus, RequestedStatus, NeedsApproval, IsApprover) Export
+	If Not IsApprover Then
+		// Chỉ Giám đốc đổi sang Đã duyệt / Từ chối
+		If RequestedStatus <> OldStatus
+			And (RequestedStatus = Enums.QuotationStatuses.Approved
+				Or RequestedStatus = Enums.QuotationStatuses.Rejected) Then
+			Return Undefined;
 		EndIf;
 		// Nhân viên sửa báo giá thì kết quả duyệt cũ mất hiệu lực
-		Status = ?(NeedsApproval, Enums.QuotationStatuses.PendingApproval, Enums.QuotationStatuses.Draft);
-	ElsIf NeedsApproval And Status = Enums.QuotationStatuses.Draft Then
-		Status = Enums.QuotationStatuses.PendingApproval;
+		Return ?(NeedsApproval, Enums.QuotationStatuses.PendingApproval, Enums.QuotationStatuses.Draft);
 	EndIf;
-EndProcedure
+	If Not ValueIsFilled(RequestedStatus) Or (RequestedStatus = Enums.QuotationStatuses.Draft And NeedsApproval) Then
+		Return ?(NeedsApproval, Enums.QuotationStatuses.PendingApproval, Enums.QuotationStatuses.Draft);
+	EndIf;
+	Return RequestedStatus;
+EndFunction
 
 #EndRegion
 ```
 
 ### Quotation — Form module
 
-Cột `Price`, `Amount` và trường `Status` đặt Read only; đổi trạng thái duyệt qua 2 lệnh `Approve`, `Reject`.
+Cột `Price`, `Amount` và trường `Status` đặt Read only; đổi trạng thái duyệt qua 2 lệnh `Approve`, `Reject` (nút `FormApprove`, `FormReject`).
 
 ```bsl
 #Region FormEventHandlers
@@ -833,8 +860,8 @@ Cột `Price`, `Amount` và trường `Status` đặt Read only; đổi trạng 
 &AtServer
 Procedure OnCreateAtServer(Cancel, StandardProcessing)
 	CanApprove = IsInRole("ApproveQuotations") Or IsInRole("FullRights");
-	Items.Approve.Visible = CanApprove;
-	Items.Reject.Visible = CanApprove;
+	Items.FormApprove.Visible = CanApprove;
+	Items.FormReject.Visible = CanApprove;
 EndProcedure
 
 #EndRegion
@@ -917,12 +944,19 @@ Procedure Filling(FillingData, FillingText, StandardProcessing)
 	Total = FillingData.Total;
 EndProcedure
 
-// Dòng và tổng tiền luôn chép từ báo giá, không sửa riêng trên đơn
+// Dòng và tổng tiền luôn chép từ báo giá, không sửa riêng trên đơn.
+// Write() từ code không tự chạy FillCheckProcessing nên chạy lại kiểm tra ở đây để chặn cả ghi từ code.
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
+	If DataExchange.Load Then
+		Return;
+	EndIf;
 	If ValueIsFilled(Quotation) Then
 		Customer = Quotation.Customer;
 		Lines.Load(Quotation.Lines.Unload());
 		Total = Quotation.Total;
+	EndIf;
+	If Not CheckFilling() Then
+		Cancel = True;
 	EndIf;
 EndProcedure
 

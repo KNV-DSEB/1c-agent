@@ -255,6 +255,7 @@
 			<Role>Accountant</Role>
 			<Role>SystemAdministrator</Role>
 			<Role>InteractiveOpenExtReportsAndDataProcessors</Role>
+			<Role>ApproveQuotations</Role>
 			<CommonModule>DemoDataServer</CommonModule>
 			<CommonModule>PostingServer</CommonModule>
 			<CommonModule>ServiceServer</CommonModule>
@@ -270,8 +271,11 @@
 			<Catalog>ServiceAreas</Catalog>
 			<Catalog>Customers</Catalog>
 			<Document>GoodsReceipt</Document>
+			<Document>Quotation</Document>
+			<Document>SalesOrder</Document>
 			<Enum>ItemTypes</Enum>
 			<Enum>CustomerTypes</Enum>
+			<Enum>QuotationStatuses</Enum>
 			<Report>StockAndFilterDemand</Report>
 			<DataProcessor>SystemSettings</DataProcessor>
 			<InformationRegister>ItemPrices</InformationRegister>

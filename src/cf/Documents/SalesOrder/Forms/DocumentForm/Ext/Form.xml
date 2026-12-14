@@ -1,0 +1,122 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Form xmlns="http://v8.1c.ru/8.3/xcf/logform" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:dcscor="http://v8.1c.ru/8.1/data-composition-system/core" xmlns:dcssch="http://v8.1c.ru/8.1/data-composition-system/schema" xmlns:dcsset="http://v8.1c.ru/8.1/data-composition-system/settings" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.20">
+	<AutoTime>CurrentOrLast</AutoTime>
+	<AutoCommandBar name="FormCommandBar" id="-1"/>
+	<ChildItems>
+		<InputField name="Number" id="101">
+			<DataPath>Object.Number</DataPath>
+			<ContextMenu name="NumberContextMenu" id="102"/>
+			<ExtendedTooltip name="NumberExtendedTooltip" id="103"/>
+		</InputField>
+		<InputField name="Date" id="104">
+			<DataPath>Object.Date</DataPath>
+			<ContextMenu name="DateContextMenu" id="105"/>
+			<ExtendedTooltip name="DateExtendedTooltip" id="106"/>
+		</InputField>
+		<InputField name="Quotation" id="107">
+			<DataPath>Object.Quotation</DataPath>
+			<ContextMenu name="QuotationContextMenu" id="108"/>
+			<ExtendedTooltip name="QuotationExtendedTooltip" id="109"/>
+		</InputField>
+		<InputField name="Customer" id="110">
+			<DataPath>Object.Customer</DataPath>
+			<ReadOnly>true</ReadOnly>
+			<ContextMenu name="CustomerContextMenu" id="111"/>
+			<ExtendedTooltip name="CustomerExtendedTooltip" id="112"/>
+		</InputField>
+		<InputField name="ContractNo" id="113">
+			<DataPath>Object.ContractNo</DataPath>
+			<ContextMenu name="ContractNoContextMenu" id="114"/>
+			<ExtendedTooltip name="ContractNoExtendedTooltip" id="115"/>
+		</InputField>
+		<InputField name="PaymentTermDays" id="116">
+			<DataPath>Object.PaymentTermDays</DataPath>
+			<ContextMenu name="PaymentTermDaysContextMenu" id="117"/>
+			<ExtendedTooltip name="PaymentTermDaysExtendedTooltip" id="118"/>
+		</InputField>
+		<InputField name="PlannedInstallDate" id="119">
+			<DataPath>Object.PlannedInstallDate</DataPath>
+			<ContextMenu name="PlannedInstallDateContextMenu" id="120"/>
+			<ExtendedTooltip name="PlannedInstallDateExtendedTooltip" id="121"/>
+		</InputField>
+		<InputField name="Responsible" id="122">
+			<DataPath>Object.Responsible</DataPath>
+			<ContextMenu name="ResponsibleContextMenu" id="123"/>
+			<ExtendedTooltip name="ResponsibleExtendedTooltip" id="124"/>
+		</InputField>
+		<InputField name="Total" id="125">
+			<DataPath>Object.Total</DataPath>
+			<ReadOnly>true</ReadOnly>
+			<ContextMenu name="TotalContextMenu" id="126"/>
+			<ExtendedTooltip name="TotalExtendedTooltip" id="127"/>
+		</InputField>
+		<Table name="Lines" id="143">
+			<DataPath>Object.Lines</DataPath>
+			<ReadOnly>true</ReadOnly>
+			<RowFilter xsi:nil="true"/>
+			<ContextMenu name="LinesContextMenu" id="144"/>
+			<AutoCommandBar name="LinesCommandBar" id="145"/>
+			<ExtendedTooltip name="LinesExtendedTooltip" id="146"/>
+			<SearchStringAddition name="LinesSearchString" id="147">
+				<AdditionSource>
+					<Item>Lines</Item>
+					<Type>SearchStringRepresentation</Type>
+				</AdditionSource>
+				<ContextMenu name="LinesSearchStringContextMenu" id="148"/>
+				<ExtendedTooltip name="LinesSearchStringExtendedTooltip" id="149"/>
+			</SearchStringAddition>
+			<ViewStatusAddition name="LinesViewStatus" id="150">
+				<AdditionSource>
+					<Item>Lines</Item>
+					<Type>ViewStatusRepresentation</Type>
+				</AdditionSource>
+				<ContextMenu name="LinesViewStatusContextMenu" id="151"/>
+				<ExtendedTooltip name="LinesViewStatusExtendedTooltip" id="152"/>
+			</ViewStatusAddition>
+			<SearchControlAddition name="LinesSearchControl" id="153">
+				<AdditionSource>
+					<Item>Lines</Item>
+					<Type>SearchControl</Type>
+				</AdditionSource>
+				<ContextMenu name="LinesSearchControlContextMenu" id="154"/>
+				<ExtendedTooltip name="LinesSearchControlExtendedTooltip" id="155"/>
+			</SearchControlAddition>
+			<ChildItems>
+				<InputField name="LinesItem" id="128">
+					<DataPath>Object.Lines.Item</DataPath>
+					<ContextMenu name="LinesItemContextMenu" id="129"/>
+					<ExtendedTooltip name="LinesItemExtendedTooltip" id="130"/>
+				</InputField>
+				<InputField name="LinesQuantity" id="131">
+					<DataPath>Object.Lines.Quantity</DataPath>
+					<ContextMenu name="LinesQuantityContextMenu" id="132"/>
+					<ExtendedTooltip name="LinesQuantityExtendedTooltip" id="133"/>
+				</InputField>
+				<InputField name="LinesPrice" id="134">
+					<DataPath>Object.Lines.Price</DataPath>
+					<ContextMenu name="LinesPriceContextMenu" id="135"/>
+					<ExtendedTooltip name="LinesPriceExtendedTooltip" id="136"/>
+				</InputField>
+				<InputField name="LinesDiscountPercent" id="137">
+					<DataPath>Object.Lines.DiscountPercent</DataPath>
+					<ContextMenu name="LinesDiscountPercentContextMenu" id="138"/>
+					<ExtendedTooltip name="LinesDiscountPercentExtendedTooltip" id="139"/>
+				</InputField>
+				<InputField name="LinesAmount" id="140">
+					<DataPath>Object.Lines.Amount</DataPath>
+					<ContextMenu name="LinesAmountContextMenu" id="141"/>
+					<ExtendedTooltip name="LinesAmountExtendedTooltip" id="142"/>
+				</InputField>
+			</ChildItems>
+		</Table>
+	</ChildItems>
+	<Attributes>
+		<Attribute name="Object" id="1">
+			<Type>
+				<v8:Type>cfg:DocumentObject.SalesOrder</v8:Type>
+			</Type>
+			<MainAttribute>true</MainAttribute>
+			<SavedData>true</SavedData>
+		</Attribute>
+	</Attributes>
+</Form>

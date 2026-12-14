@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<MetaDataObject xmlns="http://v8.1c.ru/8.3/MDClasses" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:cmi="http://v8.1c.ru/8.2/managed-application/cmi" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xen="http://v8.1c.ru/8.3/xcf/enums" xmlns:xpr="http://v8.1c.ru/8.3/xcf/predef" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.20">
+	<Enum uuid="b366e58f-b877-493f-8f8e-4ee4f91e5a7f">
+		<InternalInfo>
+			<xr:GeneratedType name="EnumRef.QuotationStatuses" category="Ref">
+				<xr:TypeId>a80a6f63-dc2c-4bd2-807a-f90599281767</xr:TypeId>
+				<xr:ValueId>8de7b03d-ad02-4a02-a9d0-deeefd9831cd</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="EnumManager.QuotationStatuses" category="Manager">
+				<xr:TypeId>d60531bb-759f-4c32-a268-f8dfec914f30</xr:TypeId>
+				<xr:ValueId>74dcf0a2-55d4-4d03-8850-f4b09f1605d7</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="EnumList.QuotationStatuses" category="List">
+				<xr:TypeId>889e51b8-6cc2-4377-8783-921be8fd21b0</xr:TypeId>
+				<xr:ValueId>1955b68d-4b39-4707-97d7-96a7630b371b</xr:ValueId>
+			</xr:GeneratedType>
+		</InternalInfo>
+		<Properties>
+			<Name>QuotationStatuses</Name>
+			<Synonym>
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Trạng thái báo giá</v8:content>
+				</v8:item>
+			</Synonym>
+			<Comment/>
+			<UseStandardCommands>false</UseStandardCommands>
+			<Characteristics/>
+			<QuickChoice>true</QuickChoice>
+			<ChoiceMode>BothWays</ChoiceMode>
+			<DefaultListForm/>
+			<DefaultChoiceForm/>
+			<AuxiliaryListForm/>
+			<AuxiliaryChoiceForm/>
+			<ListPresentation/>
+			<ExtendedListPresentation/>
+			<Explanation/>
+			<ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput>
+		</Properties>
+		<ChildObjects><EnumValue uuid="af9d3789-11d5-4f44-b9fa-09ef4dc9f0de"><Properties><Name>Draft</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Nháp</v8:content></v8:item></Synonym><Comment/></Properties></EnumValue><EnumValue uuid="9228db1d-7e23-4262-8b54-aa6413443fbc"><Properties><Name>PendingApproval</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Chờ duyệt</v8:content></v8:item></Synonym><Comment/></Properties></EnumValue><EnumValue uuid="0a29d7f5-9d0d-4830-b9be-0f1a6a048c03"><Properties><Name>Approved</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Đã duyệt</v8:content></v8:item></Synonym><Comment/></Properties></EnumValue><EnumValue uuid="d84fafad-f0db-4463-9c73-e42fbc60a964"><Properties><Name>Rejected</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Từ chối</v8:content></v8:item></Synonym><Comment/></Properties></EnumValue></ChildObjects>
+	</Enum>
+</MetaDataObject>

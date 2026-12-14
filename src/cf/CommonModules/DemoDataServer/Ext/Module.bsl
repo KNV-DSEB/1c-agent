@@ -129,9 +129,69 @@ Function NewReceipt(ItemDescription, Quantity) Export
 	Return Doc;
 	
 EndFunction
+
+// Báo giá chưa ghi: LinesText dạng "Mặt hàng:số lượng:chiết khấu %;..." (số lượng mặc định 1, chiết khấu mặc định 0).
+// Người phụ trách là người phụ trách khách hàng; giá và trạng thái do Quotation.BeforeWrite tính.
+Function NewQuotation(CustomerDescription, QuoteDate, LinesText) Export
+	
+	Customer = CustomerRef(CustomerDescription);
+	Doc = Documents.Quotation.CreateDocument();
+	Doc.Date = QuoteDate;
+	Doc.Customer = Customer;
+	Doc.Responsible = Customer.Manager;
+	Doc.Status = Enums.QuotationStatuses.Draft;
+	Doc.ValidUntil = BegOfDay(QuoteDate) + 30 * 86400;
+	For Each LineText In StrSplit(LinesText, ";", False) Do
+		Parts = StrSplit(LineText, ":");
+		Row = Doc.Lines.Add();
+		Row.Item = ItemRef(Parts[0]);
+		Row.Quantity = ?(Parts.Count() > 1, Number(Parts[1]), 1);
+		Row.DiscountPercent = ?(Parts.Count() > 2, Number(Parts[2]), 0);
+	EndDo;
+	Return Doc;
+	
+EndFunction
+
+// Đơn hàng mới nhất của khách hàng theo tên; ref rỗng nếu chưa có.
+Function OrderRef(CustomerDescription) Export
+	
+	Return LastDocumentRef("SalesOrder", CustomerDescription);
+	
+EndFunction
+
+// Báo giá mới nhất của khách hàng theo tên; ref rỗng nếu chưa có.
+Function QuotationRef(CustomerDescription) Export
+	
+	Return LastDocumentRef("Quotation", CustomerDescription);
+	
+EndFunction
+
 #EndRegion
 
 #Region Private
+
+// Chứng từ mới nhất của khách hàng (DocumentName có thuộc tính Customer); ref rỗng nếu chưa có.
+Function LastDocumentRef(DocumentName, CustomerDescription)
+	
+	Query = New Query;
+	Query.Text =
+	"SELECT TOP 1
+	|	Docs.Ref AS Ref
+	|FROM
+	|	Document." + DocumentName + " AS Docs
+	|WHERE
+	|	Docs.Customer = &Customer
+	|
+	|ORDER BY
+	|	Docs.Date DESC";
+	Query.SetParameter("Customer", CustomerRef(CustomerDescription));
+	Selection = Query.Execute().Select();
+	If Selection.Next() Then
+		Return Selection.Ref;
+	EndIf;
+	Return Documents[DocumentName].EmptyRef();
+	
+EndFunction
 
 Procedure AddCounts(Text, Collection, Kind)
 	
@@ -346,6 +406,7 @@ EndProcedure
 Procedure FillDocuments()
 	
 	FillGoodsReceipts();
+	FillQuotationsAndOrders();
 	
 EndProcedure
 
@@ -389,6 +450,54 @@ Procedure FillGoodsReceipts()
 	EndDo;
 	
 EndProcedure
+
+// Báo giá và đơn hàng (seed-plan "Bán hàng – lắp đặt"), ghi theo thứ tự ngày; báo giá 09:00, đơn hàng 09:30.
+// Khách | Ngày báo giá | Dòng "Mặt hàng:số lượng:CK %" | Trạng thái cuối | Số hợp đồng | Ngày hẹn lắp (rỗng = chưa lập đơn).
+// Người duyệt: phiên nạp dữ liệu chạy khi IB chưa có user nên đủ quyền; Quotation.BeforeWrite tự đặt Chờ duyệt khi CK vượt ngưỡng.
+Procedure FillQuotationsAndOrders()
+	
+	Rows = New Array;
+	Rows.Add("Anh Nguyễn Văn Hải|2026-06-15|Máy lọc RO 9 lõi gia đình;Lắp đặt máy gia đình|Draft||2026-06-20");
+	Rows.Add("Trường Tiểu học Hoa Sen|2026-07-10|Máy lọc RO bán công nghiệp 50 L/h;Bộ đường ống inox lắp đặt;"
+		+ "Lắp đặt hệ thống công nghiệp|Draft|HĐ-2026/01|2026-07-15");
+	Rows.Add("Chị Trần Thị Hoa|2026-08-20|Máy lọc RO 10 lõi nóng lạnh;Lắp đặt máy gia đình|Draft||2026-08-28");
+	Rows.Add("Phòng khám Đa khoa An Tâm|2026-09-15|Hệ thống lọc tổng đầu nguồn 1 m³/h:1:12;Lắp đặt hệ thống công nghiệp|Approved|"
+		+ "HĐ-2026/02|2026-09-20");
+	Rows.Add("Anh Lê Quang Vinh|2026-09-20|Máy lọc RO 8 lõi để gầm;Lắp đặt máy gia đình|Draft||2026-09-25");
+	Rows.Add("Nhà hàng Hải sản Biển Xanh|2026-11-20|Máy lọc RO bán công nghiệp 50 L/h;Lắp đặt hệ thống công nghiệp|Draft|"
+		+ "HĐ-2026/03|2026-11-25");
+	Rows.Add("Công ty TNHH May mặc Minh Phát|2026-12-01|Hệ thống lọc tổng đầu nguồn 1 m³/h:1:20|Rejected||");
+	Rows.Add("Chị Phạm Thu Hằng|2026-12-05|Máy lọc RO 9 lõi gia đình|Draft||");
+	
+	For Each RowText In Rows Do
+		Parts = StrSplit(RowText, "|", True);
+		Quote = NewQuotation(Parts[0], DateFromText(Parts[1], 9, 0), Parts[2]);
+		Quote.Write();
+		If Parts[3] <> "Draft" Then
+			Quote.Status = Enums.QuotationStatuses[Parts[3]];
+			Quote.Write();
+		EndIf;
+		If IsBlankString(Parts[5]) Then
+			Continue;
+		EndIf;
+		Order = Documents.SalesOrder.CreateDocument();
+		Order.Fill(Quote.Ref);
+		Order.Date = DateFromText(Parts[1], 9, 30);
+		Order.Responsible = Quote.Responsible;
+		Order.ContractNo = Parts[4];
+		Order.PlannedInstallDate = DateFromText(Parts[5], 0, 0);
+		Order.Write();
+	EndDo;
+	
+EndProcedure
+
+// Ngày giờ từ chuỗi "yyyy-mm-dd".
+Function DateFromText(DateText, Hour, Minute)
+	
+	Parts = StrSplit(DateText, "-");
+	Return Date(Number(Parts[0]), Number(Parts[1]), Number(Parts[2]), Hour, Minute, 0);
+	
+EndFunction
 
 // Tài khoản không mật khẩu, mỗi vai trò ít nhất một tài khoản (mục 5.4). Admin tạo đầu tiên.
 Procedure CreateUsers()
