@@ -26,14 +26,46 @@
 				</v8:item>
 			</title>
 		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>Demand30</dataPath>
+			<field>Demand30</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Cần 30 ngày</v8:content>
+				</v8:item>
+			</title>
+		</field>
+		<field xsi:type="DataSetFieldField">
+			<dataPath>Remaining</dataPath>
+			<field>Remaining</field>
+			<title xsi:type="v8:LocalStringType">
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Còn lại sau 30 ngày</v8:content>
+				</v8:item>
+			</title>
+		</field>
 		<dataSource>DataSource1</dataSource>
 		<query>SELECT
 	Items.Ref AS Item,
-	ISNULL(S.QuantityBalance, 0) AS InStock
+	ISNULL(S.QuantityBalance, 0) AS InStock,
+	ISNULL(D.Demand, 0) AS Demand30,
+	ISNULL(S.QuantityBalance, 0) - ISNULL(D.Demand, 0) AS Remaining
 FROM
 	Catalog.Items AS Items
 		LEFT JOIN AccumulationRegister.Stock.Balance(ENDOFPERIOD(&amp;ReportDate, DAY), ) AS S
 		ON S.Item = Items.Ref
+		LEFT JOIN (SELECT
+			FR.Filter AS Filter,
+			COUNT(*) AS Demand
+		FROM
+			InformationRegister.FilterReplacements.SliceLast(&amp;ReportDate, ) AS FR
+		WHERE
+			FR.NextDueDate &lt;= DATEADD(&amp;ReportDate, DAY, 30)
+		GROUP BY
+			FR.Filter) AS D
+		ON D.Filter = Items.Ref
 WHERE
 	NOT Items.IsFolder
 	AND Items.ItemType &lt;&gt; VALUE(Enum.ItemTypes.Service)</query>
@@ -41,6 +73,14 @@ WHERE
 	<totalField>
 		<dataPath>InStock</dataPath>
 		<expression>Sum(InStock)</expression>
+	</totalField>
+	<totalField>
+		<dataPath>Demand30</dataPath>
+		<expression>Sum(Demand30)</expression>
+	</totalField>
+	<totalField>
+		<dataPath>Remaining</dataPath>
+		<expression>Sum(Remaining)</expression>
 	</totalField>
 	<parameter>
 		<name>ReportDate</name>
@@ -71,18 +111,24 @@ WHERE
 				<dcsset:item xsi:type="dcsset:SelectedItemField">
 					<dcsset:field>InStock</dcsset:field>
 				</dcsset:item>
+				<dcsset:item xsi:type="dcsset:SelectedItemField">
+					<dcsset:field>Demand30</dcsset:field>
+				</dcsset:item>
+				<dcsset:item xsi:type="dcsset:SelectedItemField">
+					<dcsset:field>Remaining</dcsset:field>
+				</dcsset:item>
 			</dcsset:selection>
 			<dcsset:conditionalAppearance>
 				<dcsset:item>
 					<dcsset:selection>
 						<dcsset:item>
-							<dcsset:field>InStock</dcsset:field>
+							<dcsset:field>Remaining</dcsset:field>
 						</dcsset:item>
 					</dcsset:selection>
 					<dcsset:filter>
 						<dcsset:item xsi:type="dcsset:FilterItemComparison">
-							<dcsset:left xsi:type="dcscor:Field">InStock</dcsset:left>
-							<dcsset:comparisonType>Equal</dcsset:comparisonType>
+							<dcsset:left xsi:type="dcscor:Field">Remaining</dcsset:left>
+							<dcsset:comparisonType>Less</dcsset:comparisonType>
 							<dcsset:right xsi:type="xs:decimal">0</dcsset:right>
 						</dcsset:item>
 					</dcsset:filter>

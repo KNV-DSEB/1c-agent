@@ -40,6 +40,10 @@ Ký hiệu (tên quyền đúng như trong mẫu `reference/samples/cf/Roles/Ful
 | Phân hệ (View) | Kinh doanh | Kỹ thuật | Kỹ thuật | Kho | Kế toán | Tất cả 5 |
 | SystemSettings (xử lý) | — | — | — | — | — | R U |
 
+Cách đọc hàng "SystemSettings (xử lý)" = "R U" của Giám đốc: xử lý `SystemSettings` được quyền Use, View (xử lý không có
+Read/Update); phần "U" nằm ở hai hằng số `DiscountApprovalThreshold` và `DueWarningDays`, Giám đốc có Read, View, Update,
+Edit (hàng Constants "R U"). Vai trò công việc khác chỉ Read, View trên hằng số.
+
 Đường vào giao diện cho mỗi bước "tạo dựa trên" (chứng từ gốc nằm trong phân hệ của người lập, xem `metadata-plan.md`):
 Kho thấy `SalesOrder` → tạo `GoodsIssue`; Kỹ thuật thấy `GoodsIssue` → tạo `InstallationAcceptance`, thấy
 `InstalledEquipment` → tạo `MaintenanceOrder`; Kế toán thấy `InstallationAcceptance`, `MaintenanceOrder` → tạo

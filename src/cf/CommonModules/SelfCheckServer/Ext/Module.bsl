@@ -32,6 +32,7 @@ Procedure RunChecks(Text) Export
 	
 	// R2: báo cáo tồn kho chạy được trên dữ liệu mẫu
 	AddCheck(Text, "R2_Runs", R2Runs(Text));
+	AddCheck(Text, "R2_CTO_Short", R2CtoShort(Text));
 	
 	// Roles: tài khoản không mật khẩu; Kho ghi sổ được phiếu nhập, Kế toán chỉ đọc
 	NoPassword = True;
@@ -83,6 +84,22 @@ Procedure RunChecks(Text) Export
 	AddCheck(Text, "Stock_RO9_5", StockQuantity("Máy lọc RO 9 lõi gia đình") = 5);
 	AddCheck(Text, "Stock_5050_0", StockQuantity("Máy lọc RO bán công nghiệp 50 L/h") = 0);
 	AddCheck(Text, "Sales_Jun_Positive", EquipmentSalesInJune() > 0);
+	
+	// Vai trò của lát: Kỹ thuật viên không ghi sổ biên bản, Trưởng kỹ thuật ghi sổ và hủy ghi sổ, Kinh doanh không thấy phiếu xuất,
+	// Giám đốc sửa bảng giá, Kế toán không sửa phiếu nhập
+	AcceptanceMeta = Metadata.Documents.InstallationAcceptance;
+	AddCheck(Text, "Role_Technician_NoPostIA",
+		Not AccessRight("InteractivePosting", AcceptanceMeta, Metadata.Roles.Technician)
+		And AccessRight("Insert", AcceptanceMeta, Metadata.Roles.Technician));
+	AddCheck(Text, "Role_TechLead_PostIA",
+		AccessRight("InteractivePosting", AcceptanceMeta, Metadata.Roles.TechLead)
+		And AccessRight("InteractiveUndoPosting", AcceptanceMeta, Metadata.Roles.TechLead));
+	AddCheck(Text, "Role_Sales_NoGI",
+		Not AccessRight("Read", Metadata.Documents.GoodsIssue, Metadata.Roles.Sales));
+	AddCheck(Text, "Role_Director_EditPrices",
+		AccessRight("Update", Metadata.InformationRegisters.ItemPrices, Metadata.Roles.Director));
+	AddCheck(Text, "Role_Accountant_NoUpdateGR",
+		Not AccessRight("Update", GoodsReceiptMeta, Metadata.Roles.Accountant));
 
 EndProcedure
 
@@ -154,11 +171,22 @@ Function WriteFailsWith(Object, WriteMode, ExpectedText)
 EndFunction
 
 // Chạy SKD chính của báo cáo với cài đặt mặc định, trả về ValueTable (mỗi dòng là một bản ghi chi tiết).
-Function ReportTable(ReportName)
+// ReportDate (nếu có) đặt tham số ReportDate.
+Function ReportTable(ReportName, ReportDate = Undefined)
 	
 	Schema = Reports[ReportName].GetTemplate("MainDataCompositionSchema");
+	Settings = Schema.DefaultSettings;
+	If ReportDate <> Undefined Then
+		ParameterValue = Settings.DataParameters.FindParameterValue(New DataCompositionParameter("ReportDate"));
+		If ParameterValue = Undefined Then
+			ParameterValue = Settings.DataParameters.Items.Add();
+			ParameterValue.Parameter = New DataCompositionParameter("ReportDate");
+		EndIf;
+		ParameterValue.Use = True;
+		ParameterValue.Value = ReportDate;
+	EndIf;
 	Composer = New DataCompositionTemplateComposer;
-	Template = Composer.Execute(Schema, Schema.DefaultSettings, , , Type("DataCompositionValueCollectionTemplateGenerator"));
+	Template = Composer.Execute(Schema, Settings, , , Type("DataCompositionValueCollectionTemplateGenerator"));
 	Processor = New DataCompositionProcessor;
 	Processor.Initialize(Template);
 	Table = New ValueTable;
@@ -178,6 +206,21 @@ Function R2Runs(Text)
 		Return Table.Count() >= 15 And CtoRow <> Undefined And CtoRow.InStock = 0;
 	Except
 		Text.AddLine("Error" + Chars.Tab + "R2_Runs" + Chars.Tab
+			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
+		Return False;
+	EndTry;
+	
+EndFunction
+
+// R2 ngày 15/12/2026: "Lõi than nén CTO" tồn 0, cần 1 trong 30 ngày tới, còn lại -1.
+Function R2CtoShort(Text)
+	
+	Try
+		Table = ReportTable("StockAndFilterDemand", Date(2026, 12, 15));
+		CtoRow = Table.Find(DemoDataServer.ItemRef("Lõi than nén CTO"), "Item");
+		Return CtoRow <> Undefined And CtoRow.Remaining = -1;
+	Except
+		Text.AddLine("Error" + Chars.Tab + "R2_CTO_Short" + Chars.Tab
 			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
 		Return False;
 	EndTry;

@@ -257,6 +257,10 @@
 			<Role>SystemAdministrator</Role>
 			<Role>InteractiveOpenExtReportsAndDataProcessors</Role>
 			<Role>ApproveQuotations</Role>
+			<Role>Sales</Role>
+			<Role>Technician</Role>
+			<Role>TechLead</Role>
+			<Role>Director</Role>
 			<CommonModule>DemoDataServer</CommonModule>
 			<CommonModule>PostingServer</CommonModule>
 			<CommonModule>ServiceServer</CommonModule>

@@ -11,13 +11,15 @@ Procedure Filling(FillingData, FillingText, StandardProcessing)
 	Technician = FillingData.Technician;
 	For Each Row In FillingData.SalesOrder.Lines Do
 		If Row.Item.ItemType = Enums.ItemTypes.Equipment And Row.Quantity > 1 Then
-			UnitAmount = Round(Row.Amount / Row.Quantity, 0);
-			For Counter = 1 To Row.Quantity Do
+			// số lượng lẻ (2,5): tách theo phần nguyên, dòng cuối nhận phần dư để tổng luôn khớp đơn hàng
+			UnitCount = Int(Row.Quantity);
+			UnitAmount = Round(Row.Amount / UnitCount, 0);
+			For Counter = 1 To UnitCount Do
 				NewRow = Lines.Add();
 				FillPropertyValues(NewRow, Row, "Item, Price, DiscountPercent");
 				NewRow.Quantity = 1;
 				// dòng cuối nhận phần lẻ do làm tròn để tổng khớp đơn hàng
-				NewRow.Amount = ?(Counter = Row.Quantity, Row.Amount - UnitAmount * (Row.Quantity - 1), UnitAmount);
+				NewRow.Amount = ?(Counter >= UnitCount, Row.Amount - UnitAmount * (UnitCount - 1), UnitAmount);
 			EndDo;
 		Else
 			NewRow = Lines.Add();

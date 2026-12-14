@@ -574,9 +574,12 @@ EndFunction
 Procedure CreateUsers()
 	
 	CreateUser("Admin", "Quản trị hệ thống", "FullRights;SystemAdministrator;InteractiveOpenExtReportsAndDataProcessors");
+	CreateUser("GiamDoc", "Trần Minh Đức (Giám đốc)", "Director;ApproveQuotations");
+	CreateUser("KinhDoanh", "Nguyễn Thị Lan (Kinh doanh)", "Sales");
+	CreateUser("TruongKyThuat", "Vũ Đình Khôi (Trưởng kỹ thuật)", "TechLead");
+	CreateUser("KyThuatVien", "Đỗ Văn Nam (Kỹ thuật viên)", "Technician");
 	CreateUser("ThuKho", "Bùi Thị Mai (Thủ kho)", "Warehouse");
 	CreateUser("KeToan", "Đặng Thu Trang (Kế toán)", "Accountant");
-	// TODO: GiamDoc, KinhDoanh, TruongKyThuat, KyThuatVien khi các vai trò Director, Sales, TechLead, Technician có (QT sau)
 	
 EndProcedure
 
