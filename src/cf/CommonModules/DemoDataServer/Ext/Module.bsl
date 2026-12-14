@@ -244,21 +244,21 @@ Procedure FillCustomers()
 	
 	Rows = New Array;
 	Rows.Add("Anh Nguyễn Văn Hải|Individual|Hộ gia đình|KV1 – Trung tâm|0|Nguyễn Thị Lan|"
-		+ "Số 12 phố Điện Biên Phủ, quận Hồng Bàng, Hải Phòng|0912 000 101");
+		+ "Số 12 phố Điện Biên Phủ, quận Hồng Bàng, Hải Phòng|0900 000 001");
 	Rows.Add("Chị Trần Thị Hoa|Individual|Hộ gia đình|KV2 – Phía Đông|0|Nguyễn Thị Lan|"
-		+ "Số 45 đường Lê Hồng Phong, quận Hải An, Hải Phòng|0912 000 102");
+		+ "Số 45 đường Lê Hồng Phong, quận Hải An, Hải Phòng|0900 000 002");
 	Rows.Add("Anh Lê Quang Vinh|Individual|Hộ gia đình|KV3 – Phía Tây|0|Nguyễn Thị Lan|"
-		+ "Số 8 đường Nguyễn Văn Linh, quận Lê Chân, Hải Phòng|0912 000 103");
+		+ "Số 8 đường Nguyễn Văn Linh, quận Lê Chân, Hải Phòng|0900 000 003");
 	Rows.Add("Chị Phạm Thu Hằng|Individual|Hộ gia đình|KV4 – Phía Bắc|0|Nguyễn Thị Lan|"
-		+ "Số 27 đường Phạm Văn Đồng, quận Kiến An, Hải Phòng|0912 000 104");
+		+ "Số 27 đường Phạm Văn Đồng, quận Kiến An, Hải Phòng|0900 000 004");
 	Rows.Add("Nhà hàng Hải sản Biển Xanh|Organization|Nhà hàng – khách sạn|KV5 – Ven biển|15|Phạm Quốc Bảo|"
-		+ "Số 3 đường Đồ Sơn, quận Đồ Sơn, Hải Phòng|0225 3800 201");
+		+ "Số 3 đường Đồ Sơn, quận Đồ Sơn, Hải Phòng|0900 000 005");
 	Rows.Add("Trường Tiểu học Hoa Sen|Organization|Trường học|KV2 – Phía Đông|30|Phạm Quốc Bảo|"
-		+ "Số 60 đường Lạch Tray, quận Ngô Quyền, Hải Phòng|0225 3800 202");
+		+ "Số 60 đường Lạch Tray, quận Ngô Quyền, Hải Phòng|0900 000 006");
 	Rows.Add("Phòng khám Đa khoa An Tâm|Organization|Bệnh viện – phòng khám|KV1 – Trung tâm|30|Phạm Quốc Bảo|"
-		+ "Số 19 phố Trần Phú, quận Ngô Quyền, Hải Phòng|0225 3800 203");
+		+ "Số 19 phố Trần Phú, quận Ngô Quyền, Hải Phòng|0900 000 007");
 	Rows.Add("Công ty TNHH May mặc Minh Phát|Organization|Nhà máy – KCN|KV6 – Khu công nghiệp|30|Phạm Quốc Bảo|"
-		+ "Lô CN5, khu công nghiệp Đình Vũ, quận Hải An, Hải Phòng|0225 3800 204");
+		+ "Lô CN5, khu công nghiệp Đình Vũ, quận Hải An, Hải Phòng|0900 000 008");
 	For Each RowText In Rows Do
 		Parts = StrSplit(RowText, "|", True);
 		Fields = New Structure;
