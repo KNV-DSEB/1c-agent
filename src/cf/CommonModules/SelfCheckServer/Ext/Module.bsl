@@ -147,12 +147,14 @@ Procedure RunChecks(Text) Export
 	AddCheck(Text, "R1_Rows_15Dec", R1Rows(Text, Date(2026, 12, 15), "R1_Rows_15Dec"));
 	AddCheck(Text, "R1_Rows_22Dec", R1Rows(Text, Date(2026, 12, 22), "R1_Rows_22Dec"));
 	AddCheck(Text, "R6_Rows_3", R6Rows(Text));
+	AddCheck(Text, "R1_Rows_01Dec", R1Rows01Dec(Text));
 	
 	// R3, R4, R5: công nợ theo chứng từ, doanh thu theo mảng, tuổi nợ
 	AddCheck(Text, "R3_Open_4", R3Rows(Text));
 	AddCheck(Text, "R4_AllMonths", R4Months(Text, "R4_AllMonths", False));
 	AddCheck(Text, "R4_Maintenance_From_Sep", R4Months(Text, "R4_Maintenance_From_Sep", True));
 	AddCheck(Text, "R5_Buckets", R5Buckets(Text));
+	AddCheck(Text, "R3_DaysOverdue_25Dec", R3DaysOverdue25Dec(Text));
 
 EndProcedure
 
@@ -351,6 +353,55 @@ Function R6Rows(Text)
 		Return Rows = 3;
 	Except
 		Text.AddLine("Error" + Chars.Tab + "R6_Rows_3" + Chars.Tab
+			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
+		Return False;
+	EndTry;
+	
+EndFunction
+
+// R1 tại 01/12/2026: chỉ còn 1 dòng (Chị Hoa, Lõi PP 5 micron, hạn 28/11); hạn 20/12 và 25/12 ngoài cửa sổ cảnh báo.
+// FAIL nếu ngày báo cáo bị bỏ qua (khi đó ra 5 dòng như ngày build).
+Function R1Rows01Dec(Text)
+	
+	Try
+		DetailRows = 0;
+		Match = False;
+		For Each Row In ReportTable("FilterDueEquipment", Date(2026, 12, 1)) Do
+			If ValueIsFilled(Row.Filter) Then // bỏ dòng nhóm
+				DetailRows = DetailRows + 1;
+				Match = (Row.Customer.Description = "Chị Trần Thị Hoa" And Row.Filter.Description = "Lõi PP 5 micron");
+			EndIf;
+		EndDo;
+		If DetailRows = 1 And Match Then
+			Return True;
+		EndIf;
+		Text.AddLine("Error" + Chars.Tab + "R1_Rows_01Dec" + Chars.Tab + "Số dòng " + DetailRows);
+		Return False;
+	Except
+		Text.AddLine("Error" + Chars.Tab + "R1_Rows_01Dec" + Chars.Tab
+			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
+		Return False;
+	EndTry;
+	
+EndFunction
+
+// R3 tại 25/12/2026: biên bản Biển Xanh (hạn 10/12) quá hạn 15 ngày. FAIL nếu ngày báo cáo bị bỏ qua.
+Function R3DaysOverdue25Dec(Text)
+	
+	Try
+		For Each Row In ReportTable("CustomerDebts", Date(2026, 12, 25)) Do
+			If ValueIsFilled(Row.DebtDocument) And Row.Customer.Description = "Nhà hàng Hải sản Biển Xanh" Then
+				If Row.DaysOverdue = 15 Then
+					Return True;
+				EndIf;
+				Text.AddLine("Error" + Chars.Tab + "R3_DaysOverdue_25Dec" + Chars.Tab + "DaysOverdue " + Row.DaysOverdue);
+				Return False;
+			EndIf;
+		EndDo;
+		Text.AddLine("Error" + Chars.Tab + "R3_DaysOverdue_25Dec" + Chars.Tab + "Không thấy dòng Biển Xanh");
+		Return False;
+	Except
+		Text.AddLine("Error" + Chars.Tab + "R3_DaysOverdue_25Dec" + Chars.Tab
 			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
 		Return False;
 	EndTry;
