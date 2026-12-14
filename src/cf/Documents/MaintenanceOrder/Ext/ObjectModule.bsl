@@ -40,6 +40,9 @@ Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 	If DataExchange.Load Then
 		Return;
 	EndIf;
+	If Not ValueIsFilled(Customer) And ValueIsFilled(Equipment) Then
+		Customer = Equipment.Owner; // phiếu lập tay không chọn khách thì lấy chủ thiết bị, tránh ghi nợ cho khách rỗng
+	EndIf;
 	PriceDate = ?(ValueIsFilled(Date), Date, CurrentSessionDate());
 	For Each Row In Lines Do
 		Row.Price = ServiceServer.GetPrice(Row.Item, PriceDate);
@@ -116,7 +119,7 @@ Procedure Posting(Cancel, PostingMode)
 		Config = ConfigTable.Find(Row.Item, "Filter");
 		If Row.Item.ItemType = Enums.ItemTypes.Filter And Config <> Undefined Then
 			Record = RegisterRecords.FilterReplacements.Add();
-			Record.Period = Date;
+			Record.Period = Date; // bắt buộc: nền tảng 8.3.27 không tự điền Period khi ghi từ RegisterRecords ("Period cannot be empty")
 			Record.Equipment = Equipment;
 			Record.Filter = Row.Item;
 			Record.NextDueDate = AddMonth(BegOfDay(Date), Config.CycleMonths);

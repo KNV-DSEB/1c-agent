@@ -114,6 +114,11 @@ Procedure RunChecks(Text) Export
 	AddCheck(Text, "FR_Hai_PP_10Mar2027", HaiDueDate("Lõi PP 5 micron") = Date(2027, 3, 10));
 	AddCheck(Text, "MO_Count_9", DocumentCount("MaintenanceOrder") = 9);
 	AddCheck(Text, "MO_Posted_6", PostedMaintenanceCount() = 6);
+	
+	// Sửa theo đánh giá ngoài: một báo giá một đơn hàng, kỳ mốc lõi = ngày chứng từ, điểm vào build chỉ cho quản trị
+	AddCheck(Text, "SO_SecondForQuote", SecondOrderForQuoteRejected());
+	AddCheck(Text, "FR_Period_Auto", HaiFilterPeriodsAuto());
+	AddCheck(Text, "Build_EntryGuarded", BuildEntryGuarded());
 
 EndProcedure
 
@@ -417,6 +422,50 @@ Function AcceptanceSplitsUnits()
 		RollbackTransaction();
 	EndIf;
 	Return Passed;
+	
+EndFunction
+
+// Đơn hàng thứ hai cho báo giá của Anh Hải (đã có đơn hàng) bị chặn.
+Function SecondOrderForQuoteRejected()
+	
+	Order = Documents.SalesOrder.CreateDocument();
+	Order.Date = Date(2026, 12, 14, 9, 30, 0);
+	Order.Fill(DemoDataServer.QuotationRef("Anh Nguyễn Văn Hải"));
+	Return WriteFailsWith(Order, Undefined, "đã có đơn hàng");
+	
+EndFunction
+
+// Mọi bản ghi mốc lõi của biên bản Anh Hải có Period = ngày biên bản (20/06/2026 10:00). Code phải gán Period (nền tảng không tự điền).
+Function HaiFilterPeriodsAuto()
+	
+	Query = New Query;
+	Query.Text =
+	"SELECT
+	|	FR.Period AS Period
+	|FROM
+	|	InformationRegister.FilterReplacements AS FR
+	|WHERE
+	|	FR.Recorder = &Recorder";
+	Query.SetParameter("Recorder", DemoDataServer.AcceptanceRef("Anh Nguyễn Văn Hải"));
+	Selection = Query.Execute().Select();
+	If Selection.Count() = 0 Then
+		Return False;
+	EndIf;
+	While Selection.Next() Do
+		If Selection.Period <> Date(2026, 6, 20, 10, 0, 0) Then
+			Return False;
+		EndIf;
+	EndDo;
+	Return True;
+	
+EndFunction
+
+// Dữ liệu mẫu không gọi được từ client; điểm vào build gọi được từ client nhưng có kiểm quyền quản trị.
+Function BuildEntryGuarded()
+	
+	EntryModule = Metadata.CommonModules.Find("BuildServerCall");
+	Return EntryModule <> Undefined And EntryModule.ServerCall
+		And Not Metadata.CommonModules.DemoDataServer.ServerCall;
 	
 EndFunction
 

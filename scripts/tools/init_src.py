@@ -1,7 +1,7 @@
 """Khởi tạo src/cf từ mẫu đã xuất (reference/samples/cf).
 
 - Chép toàn bộ mẫu sang src/cf, đổi tên cấu hình SampleConfig -> --name, đặt Synonym.
-- Tạo common module DemoDataServer (nạp dữ liệu mẫu, tạo user, đếm bản ghi), SelfCheckServer (khung tự kiểm,
+- Tạo common module DemoDataServer (nạp dữ liệu mẫu, tạo user, đếm bản ghi), BuildServerCall (điểm vào build có kiểm quyền), SelfCheckServer (khung tự kiểm,
   chỉ Server) và module ứng dụng có hook build.
 - Xóa mọi đối tượng Sample* (giữ Language và Role FullRights), dọn tham chiếu trong Rights.xml, Subsystem, Configuration.xml.
 
@@ -60,6 +60,14 @@ def main() -> None:
               quiet=True)
         mod = mc.SRC / "CommonModules" / "DemoDataServer" / "Ext" / "Module.bsl"
         mc.write_text(mod, crlf((TEMPLATES / "DemoDataServer.bsl").read_text(encoding="utf-8")))
+        # DemoDataServer không gọi được từ client; điểm vào build là BuildServerCall (ServerCall, kiểm quyền quản trị)
+        meta = mc.SRC / "CommonModules" / "DemoDataServer.xml"
+        text, mbom = mc.read_text(meta)
+        mc.write_text(meta, text.replace("<ServerCall>true</ServerCall>", "<ServerCall>false</ServerCall>"), mbom)
+        clone("CommonModule", "SampleCommonModule", "BuildServerCall", "Điểm vào build (máy chủ)", mc.SAMPLES, mc.SRC,
+              quiet=True)
+        mod = mc.SRC / "CommonModules" / "BuildServerCall" / "Ext" / "Module.bsl"
+        mc.write_text(mod, crlf((TEMPLATES / "BuildServerCall.bsl").read_text(encoding="utf-8")))
         # SelfCheckServer: chỉ gọi từ code máy chủ (DemoDataServer), không cần ServerCall
         clone("CommonModule", "SampleCommonModule", "SelfCheckServer", "Tự kiểm (máy chủ)", mc.SAMPLES, mc.SRC,
               quiet=True)

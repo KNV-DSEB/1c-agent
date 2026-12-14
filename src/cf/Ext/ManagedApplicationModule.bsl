@@ -9,10 +9,10 @@ Procedure OnStart()
 		// Lỗi lúc chạy thì ghi một dòng Error vào file đếm, không để hộp thoại lỗi treo build.
 		Try
 			If Parts[0] = "SeedDemoData" Then
-				DemoDataServer.FillAll();
+				BuildServerCall.FillAll();
 			EndIf;
 			If Parts.Count() > 1 Then
-				DemoDataServer.WriteRecordCounts(Parts[1]);
+				BuildServerCall.WriteRecordCounts(Parts[1]);
 			EndIf;
 		Except
 			If Parts.Count() > 1 Then

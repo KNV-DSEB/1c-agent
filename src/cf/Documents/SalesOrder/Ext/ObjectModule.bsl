@@ -44,12 +44,34 @@ Procedure FillCheckProcessing(Cancel, CheckedAttributes)
 	If ValueIsFilled(Quotation) And Not QuotationAllowed(Quotation) Then
 		PostingServer.ReportError("Báo giá bị từ chối hoặc có chiết khấu vượt ngưỡng chưa được Giám đốc duyệt.", Cancel);
 	EndIf;
+	If ValueIsFilled(Quotation) And OtherOrderExists() Then
+		PostingServer.ReportError("Báo giá này đã có đơn hàng.", Cancel);
+	EndIf;
 
 EndProcedure
 
 #EndRegion
 
 #Region Private
+
+// Đã có đơn hàng khác (không đánh dấu xóa) cho cùng báo giá
+Function OtherOrderExists()
+
+	Query = New Query;
+	Query.Text =
+	"SELECT TOP 1
+	|	Orders.Ref AS Ref
+	|FROM
+	|	Document.SalesOrder AS Orders
+	|WHERE
+	|	Orders.Quotation = &Quotation
+	|	AND NOT Orders.DeletionMark
+	|	AND Orders.Ref <> &Ref";
+	Query.SetParameter("Quotation", Quotation);
+	Query.SetParameter("Ref", Ref);
+	Return Not Query.Execute().IsEmpty();
+
+EndFunction
 
 // Báo giá dùng được để lập đơn: không bị từ chối; có chiết khấu vượt ngưỡng thì phải đã duyệt
 Function QuotationAllowed(QuotationRef)

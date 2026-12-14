@@ -166,6 +166,8 @@ Chi tiết truy vấn ở `reports-plan.md`.
 - Một phiếu thu cho nhiều chứng từ công nợ: mỗi phiếu thu trả cho một chứng từ (khách chuyển một lần cho nhiều chứng
   từ thì kế toán lập nhiều phiếu thu).
 - Hồ sơ đấu thầu, quản lý dự án thi công nhiều giai đoạn.
+- Tạm ứng, đặt cọc trước khi lắp đặt cho dự án B2B (thu toàn bộ sau nghiệm thu theo hợp đồng).
+- Quỹ tiền mặt, tài khoản ngân hàng (theo dõi trên phần mềm kế toán; giải pháp chỉ theo dõi công nợ khách hàng).
 - Lương, chấm công, hoa hồng nhân viên.
 - Nhắc khách qua SMS/Zalo/email, xếp lịch theo giờ, tối ưu tuyến đường; ứng dụng di động, web client (chỉ dùng thin
   client, managed forms).

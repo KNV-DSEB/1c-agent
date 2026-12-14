@@ -114,7 +114,8 @@ trò nào cần quyền ghi register.
 |---|---|---|
 | `ServiceServer` | Server, Server call | `GetPrice(Item, PriceDate)`, `CurrentEmployee()` |
 | `PostingServer` | Server | `ReportError`, `LockStock`, `CheckStock`, `OtherPostedExists`, `HasPostedReceipts` |
-| `DemoDataServer` | Server, Server call | Nạp dữ liệu mẫu, tạo user, đếm bản ghi khi build (`seed-plan.md`) |
+| `DemoDataServer` | Server | Nạp dữ liệu mẫu, tạo user, đếm bản ghi khi build (`seed-plan.md`); không gọi được từ client |
+| `BuildServerCall` | Server, Server call | Điểm vào build: `FillAll`, `WriteRecordCounts`; kiểm `AccessRight("Administration", Metadata)` rồi gọi `DemoDataServer`. `ManagedApplicationModule` chỉ gọi module này |
 
 ## Subsystem (giao diện theo bộ phận)
 
@@ -503,7 +504,7 @@ Procedure Posting(Cancel, PostingMode)
 		EndIf;
 		For Each Config In Row.Item.FilterConfig Do
 			Record = RegisterRecords.FilterReplacements.Add();
-			Record.Period = Date; // đã kiểm bằng build 8.3.27: gán Period hợp lệ với periodicity RecorderPosition
+			Record.Period = Date; // bắt buộc: nền tảng 8.3.27 không tự điền Period khi ghi từ RegisterRecords ("Period cannot be empty")
 			Record.Equipment = Row.Equipment;
 			Record.Filter = Config.Filter;
 			Record.NextDueDate = AddMonth(BegOfDay(Date), Config.CycleMonths);
@@ -570,7 +571,7 @@ EndProcedure
 
 ### MaintenanceOrder — Object module
 
-`Equipment` đặt Fill checking = Show error.
+`Equipment` và `Customer` đặt Fill checking = Show error (`Customer` tự lấy từ chủ thiết bị trong `BeforeWrite` nếu để trống).
 
 ```bsl
 #Region EventHandlers
@@ -608,6 +609,9 @@ EndProcedure
 
 // Giá theo bảng giá tại ngày thực hiện (không gõ tay), tổng tiền, hạn thanh toán; chỉ ghi sổ khi Hoàn thành
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
+	If Not ValueIsFilled(Customer) And ValueIsFilled(Equipment) Then
+		Customer = Equipment.Owner; // phiếu lập tay không chọn khách thì lấy chủ thiết bị, tránh ghi nợ cho khách rỗng
+	EndIf;
 	PriceDate = ?(ValueIsFilled(Date), Date, CurrentSessionDate());
 	For Each Row In Lines Do
 		Row.Price = ServiceServer.GetPrice(Row.Item, PriceDate);
@@ -679,7 +683,7 @@ Procedure Posting(Cancel, PostingMode)
 		Config = ConfigTable.Find(Row.Item, "Filter");
 		If Row.Item.ItemType = Enums.ItemTypes.Filter And Config <> Undefined Then
 			Record = RegisterRecords.FilterReplacements.Add();
-			Record.Period = Date;
+			Record.Period = Date; // bắt buộc: nền tảng 8.3.27 không tự điền Period khi ghi từ RegisterRecords ("Period cannot be empty")
 			Record.Equipment = Equipment;
 			Record.Filter = Row.Item;
 			Record.NextDueDate = AddMonth(BegOfDay(Date), Config.CycleMonths);
@@ -987,11 +991,31 @@ Procedure FillCheckProcessing(Cancel, CheckedAttributes)
 	If ValueIsFilled(Quotation) And Not QuotationAllowed(Quotation) Then
 		PostingServer.ReportError("Báo giá bị từ chối hoặc có chiết khấu vượt ngưỡng chưa được Giám đốc duyệt.", Cancel);
 	EndIf;
+	If ValueIsFilled(Quotation) And OtherOrderExists() Then
+		PostingServer.ReportError("Báo giá này đã có đơn hàng.", Cancel);
+	EndIf;
 EndProcedure
 
 #EndRegion
 
 #Region Private
+
+// Đã có đơn hàng khác (không đánh dấu xóa) cho cùng báo giá
+Function OtherOrderExists()
+	Query = New Query;
+	Query.Text =
+	"SELECT TOP 1
+	|	Orders.Ref AS Ref
+	|FROM
+	|	Document.SalesOrder AS Orders
+	|WHERE
+	|	Orders.Quotation = &Quotation
+	|	AND NOT Orders.DeletionMark
+	|	AND Orders.Ref <> &Ref";
+	Query.SetParameter("Quotation", Quotation);
+	Query.SetParameter("Ref", Ref);
+	Return Not Query.Execute().IsEmpty();
+EndFunction
 
 // Báo giá dùng được để lập đơn: không bị từ chối; có chiết khấu vượt ngưỡng thì phải đã duyệt
 Function QuotationAllowed(QuotationRef)
@@ -1018,7 +1042,11 @@ EndFunction
 - Báo giá đã bị Từ chối: nhân viên sửa và ghi lại thì báo giá về Nháp/Chờ duyệt, tức là được nộp lại (chủ đích, đội
   có thể đổi thành khóa báo giá đã từ chối).
 
-- `Record.Period` của `FilterReplacements` với periodicity RecorderPosition: đã kiểm bằng build 8.3.27, gán `Period = Date` hợp lệ, lát cắt cuối đọc đúng (kiểm tự động `FR_Hai_GAC_20Dec`).
+- `Record.Period` của `FilterReplacements` (periodicity RecorderPosition, phụ thuộc recorder): phải gán `Period = Date` trong code. Đã thử bỏ dòng này trên nền tảng 8.3.27 (compat 8.3.22): `RegisterRecords.Write` báo "Period cannot be empty", tức nền tảng không tự điền Period từ recorder. Kiểm tự động `FR_Period_Auto` xác nhận Period = ngày biên bản; lát cắt cuối đọc đúng (`FR_Hai_GAC_20Dec`, `FR_Hai_PP_10Mar2027`).
+- Một báo giá một đơn hàng: `SalesOrder.FillCheckProcessing` chặn khi đã có đơn khác (không đánh dấu xóa) cùng `Quotation`; `BeforeWrite` luôn chạy `CheckFilling()` nên cả ghi từ code cũng bị chặn (kiểm tự động `SO_SecondForQuote`).
+- Điểm vào build: `DemoDataServer` không còn Server call; client chỉ gọi được `BuildServerCall`, module này kiểm quyền Administration (kiểm tự động `Build_EntryGuarded`).
+- Hủy ghi sổ phiếu nhập kiểm theo số dư hiện tại (có chủ ý): không cho hủy khi tồn đã xuất hết phần của phiếu đó.
+- Phiếu bảo trì chuyển Hoàn thành đặt ngày 00:00 của ngày hẹn; nhiều phiếu cùng ngày ghi sổ theo số chứng từ, đúng với register theo vị trí recorder.
 - `Filling` có được gọi khi tạo mới tương tác không có chứng từ gốc (để tự điền `Responsible`); nếu không, chuyển phần
   điền `Responsible` sang `OnCreateAtServer` của form.
 - `RegisterRecords.Stock.Clear()` + `Write()` trong `UndoPosting` xóa đúng bản ghi của chứng từ trước khi kiểm tồn.

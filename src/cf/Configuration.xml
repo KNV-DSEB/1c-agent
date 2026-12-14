@@ -265,6 +265,7 @@
 			<CommonModule>PostingServer</CommonModule>
 			<CommonModule>ServiceServer</CommonModule>
 			<CommonModule>SelfCheckServer</CommonModule>
+			<CommonModule>BuildServerCall</CommonModule>
 			<Constant>DiscountApprovalThreshold</Constant>
 			<Constant>DueWarningDays</Constant>
 			<Catalog>Items</Catalog>

@@ -102,7 +102,7 @@ Procedure Posting(Cancel, PostingMode)
 		EndIf;
 		For Each Config In Row.Item.FilterConfig Do
 			Record = RegisterRecords.FilterReplacements.Add();
-			Record.Period = Date;
+			Record.Period = Date; // bắt buộc: nền tảng 8.3.27 không tự điền Period khi ghi từ RegisterRecords ("Period cannot be empty")
 			Record.Equipment = Row.Equipment;
 			Record.Filter = Config.Filter;
 			Record.NextDueDate = AddMonth(BegOfDay(Date), Config.CycleMonths);
