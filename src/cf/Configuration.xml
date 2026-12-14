@@ -250,12 +250,16 @@
 			<Subsystem>Management</Subsystem>
 			<Role>FullRights</Role>
 			<CommonModule>DemoDataServer</CommonModule>
+			<CommonModule>PostingServer</CommonModule>
+			<CommonModule>ServiceServer</CommonModule>
 			<Catalog>Items</Catalog>
 			<Catalog>Units</Catalog>
 			<Catalog>Departments</Catalog>
 			<Catalog>Employees</Catalog>
 			<Catalog>Suppliers</Catalog>
+			<Document>GoodsReceipt</Document>
 			<Enum>ItemTypes</Enum>
+			<AccumulationRegister>Stock</AccumulationRegister>
 		</ChildObjects>
 	</Configuration>
 </MetaDataObject>

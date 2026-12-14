@@ -218,9 +218,115 @@ EndProcedure
 // Document: mỗi Document tối thiểu 05 chứng từ, ghi sổ theo thứ tự ngày.
 Procedure FillDocuments()
 	
-	// TODO (data-seeder): Doc.Write(DocumentWriteMode.Posting);
+	FillGoodsReceipts();
 	
 EndProcedure
+
+// Phiếu nhập hàng (seed-plan "Nhập hàng"): ngày | nhà cung cấp | số hóa đơn | mặt hàng:số lượng;...
+Procedure FillGoodsReceipts()
+	
+	Equipment = "Máy lọc RO 9 lõi gia đình:6;Máy lọc RO 10 lõi nóng lạnh:3;Máy lọc RO 8 lõi để gầm:3;"
+		+ "Máy lọc RO bán công nghiệp 50 L/h:2;Hệ thống lọc tổng đầu nguồn 1 m³/h:1;";
+	Filters = "Lõi PP 5 micron:20;Lõi than hoạt tính GAC:20;Màng RO 100 GPD:20;Lõi khoáng đá:20;Màng UF công nghiệp:20;";
+	Materials = "Ống PE 6 mm:200;Van khóa nước 21:50;Bộ đường ống inox lắp đặt:5;Bình áp 11 lít:10";
+	Distributor = "Công ty CP Thiết bị Lọc Nước Á Đông";
+	FilterMaker = "Công ty CP Lõi Lọc Sao Mai";
+	
+	Receipts = New Array;
+	Receipts.Add(New Structure("Date, Supplier, Invoice, Lines", Date(2026, 6, 5, 8, 0, 0), Distributor, "HĐ-0001",
+		Equipment + Filters + Materials));
+	Receipts.Add(New Structure("Date, Supplier, Invoice, Lines", Date(2026, 7, 10, 8, 0, 0), FilterMaker, "HĐ-0002",
+		"Lõi PP 5 micron:30;Lõi than hoạt tính GAC:20"));
+	Receipts.Add(New Structure("Date, Supplier, Invoice, Lines", Date(2026, 9, 15, 8, 0, 0),
+		"Công ty TNHH Màng Lọc Việt", "HĐ-0003", "Màng RO 100 GPD:10"));
+	Receipts.Add(New Structure("Date, Supplier, Invoice, Lines", Date(2026, 11, 5, 8, 0, 0), FilterMaker, "HĐ-0004",
+		"Lõi PP 5 micron:30;Lõi than hoạt tính GAC:20"));
+	Receipts.Add(New Structure("Date, Supplier, Invoice, Lines", Date(2026, 12, 2, 8, 0, 0), FilterMaker, "HĐ-0005",
+		"Lõi PP 5 micron:30;Lõi than hoạt tính GAC:20"));
+	
+	For Each Receipt In Receipts Do
+		Doc = Documents.GoodsReceipt.CreateDocument();
+		Doc.Date = Receipt.Date;
+		Doc.Supplier = SupplierRef(Receipt.Supplier);
+		Doc.SupplierInvoiceNo = Receipt.Invoice;
+		Doc.Responsible = EmployeeRef("Bùi Thị Mai");
+		For Each LineText In StrSplit(Receipt.Lines, ";", False) Do
+			Parts = StrSplit(LineText, ":");
+			Row = Doc.Goods.Add();
+			Row.Item = ItemRef(Parts[0]);
+			Row.Quantity = Number(Parts[1]);
+			// đơn giá nhập = 65% giá bán đợt đang hiệu lực, làm tròn nghìn
+			Row.Price = Round(SalePrice(Parts[0], Receipt.Date) * 0.65, -3);
+		EndDo;
+		Doc.Write(DocumentWriteMode.Posting);
+	EndDo;
+	
+EndProcedure
+
+// Giá bán của mặt hàng tại ngày (seed-plan "Items và giá"): đợt 1 từ 01/06/2026, đợt 2 từ 01/11/2026.
+// Nguồn duy nhất của giá mẫu; nạp ItemPrices cũng dùng hàm này.
+Function SalePrice(ItemDescription, OnDate)
+	
+	Rows = New Array;
+	Rows.Add("Lõi PP 5 micron|120000|130000");
+	Rows.Add("Lõi than hoạt tính GAC|180000|190000");
+	Rows.Add("Lõi than nén CTO|200000|210000");
+	Rows.Add("Màng RO 100 GPD|850000|890000");
+	Rows.Add("Lõi khoáng đá|250000|250000");
+	Rows.Add("Màng UF công nghiệp|1500000|1600000");
+	Rows.Add("Máy lọc RO 9 lõi gia đình|7900000|8200000");
+	Rows.Add("Máy lọc RO 10 lõi nóng lạnh|11500000|11900000");
+	Rows.Add("Máy lọc RO 8 lõi để gầm|6500000|6700000");
+	Rows.Add("Máy lọc RO bán công nghiệp 50 L/h|28000000|29000000");
+	Rows.Add("Hệ thống lọc tổng đầu nguồn 1 m³/h|45000000|46500000");
+	Rows.Add("Ống PE 6 mm|15000|15000");
+	Rows.Add("Van khóa nước 21|50000|50000");
+	Rows.Add("Bộ đường ống inox lắp đặt|1200000|1250000");
+	Rows.Add("Bình áp 11 lít|450000|450000");
+	Rows.Add("Lắp đặt máy gia đình|300000|300000");
+	Rows.Add("Lắp đặt hệ thống công nghiệp|3000000|3000000");
+	Rows.Add("Công thay lõi|100000|100000");
+	Rows.Add("Vệ sinh màng RO|200000|200000");
+	Rows.Add("Kiểm tra chỉ số TDS|50000|50000");
+	For Each RowText In Rows Do
+		Parts = StrSplit(RowText, "|");
+		If Parts[0] = ItemDescription Then
+			Return Number(?(OnDate >= Date(2026, 11, 1), Parts[2], Parts[1]));
+		EndIf;
+	EndDo;
+	Raise StrTemplate("Không có giá bán của mặt hàng %1", ItemDescription);
+	
+EndFunction
+
+// Số dư tồn kho hiện tại của mặt hàng (đọc từ bảng ảo Balance).
+Function StockQuantity(ItemDescription)
+	
+	Query = New Query;
+	Query.Text =
+	"SELECT
+	|	ISNULL(SUM(StockBalance.QuantityBalance), 0) AS Quantity
+	|FROM
+	|	AccumulationRegister.Stock.Balance(, Item = &Item) AS StockBalance";
+	Query.SetParameter("Item", ItemRef(ItemDescription));
+	Selection = Query.Execute().Select();
+	Selection.Next();
+	Return Selection.Quantity;
+	
+EndFunction
+
+// Phiếu nhập một dòng, chưa ghi: dùng cho kiểm tra ghi bị từ chối.
+Function NewReceipt(ItemDescription, Quantity)
+	
+	Doc = Documents.GoodsReceipt.CreateDocument();
+	Doc.Date = Date(2026, 12, 3, 8, 0, 0);
+	Doc.Supplier = SupplierRef("Công ty CP Lõi Lọc Sao Mai");
+	Row = Doc.Goods.Add();
+	Row.Item = ItemRef(ItemDescription);
+	Row.Quantity = Quantity;
+	Row.Price = 1000;
+	Return Doc;
+	
+EndFunction
 
 // Tài khoản không mật khẩu, mỗi vai trò ít nhất một tài khoản (mục 5.4). Admin tạo đầu tiên.
 Procedure CreateUsers()
@@ -339,6 +445,15 @@ Procedure RunChecks(Text)
 	AddCheck(Text, "Items_DupFilter", WriteFailsWith(Equipment, Undefined, "bị lặp"));
 	AddCheck(Text, "Items_LongName",
 		Not Catalogs.Items.FindByDescription("Hệ thống lọc tổng đầu nguồn 1 m³/h").IsEmpty());
+	
+	// GoodsReceipt: dịch vụ và số lượng 0 bị chặn; tồn kho theo seed-plan (CTO cố ý không nhập)
+	AddCheck(Text, "GR_ServiceRejected",
+		WriteFailsWith(NewReceipt("Lắp đặt máy gia đình", 1), DocumentWriteMode.Posting, "dịch vụ không nhập kho"));
+	AddCheck(Text, "GR_ZeroRejected",
+		WriteFailsWith(NewReceipt("Lõi PP 5 micron", 0), DocumentWriteMode.Posting, "phải lớn hơn 0"));
+	AddCheck(Text, "Stock_PP_110", StockQuantity("Lõi PP 5 micron") = 110);
+	AddCheck(Text, "Stock_CTO_0", StockQuantity("Lõi than nén CTO") = 0);
+	AddCheck(Text, "Stock_RO9_6", StockQuantity("Máy lọc RO 9 lõi gia đình") = 6);
 	
 EndProcedure
 

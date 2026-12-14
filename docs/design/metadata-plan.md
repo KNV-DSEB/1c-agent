@@ -260,6 +260,17 @@ Procedure FillCheckProcessing(Cancel, CheckedAttributes)
 	EndDo;
 EndProcedure
 
+// Ghi từ code không tự kiểm tra điền: chạy lại kiểm tra để chặn máy thiếu cấu hình lõi.
+// Bỏ qua khi đánh dấu xóa, để mặt hàng cũ không hợp lệ vẫn xóa được.
+Procedure BeforeWrite(Cancel)
+	If DataExchange.Load Or IsFolder Or DeletionMark Then
+		Return;
+	EndIf;
+	If Not CheckFilling() Then
+		Cancel = True;
+	EndIf;
+EndProcedure
+
 #EndRegion
 ```
 
@@ -289,11 +300,17 @@ Procedure FillCheckProcessing(Cancel, CheckedAttributes)
 	EndDo;
 EndProcedure
 
-// Thành tiền từng dòng
+// Thành tiền từng dòng. Ghi sổ từ code không tự kiểm tra điền nên chạy lại kiểm tra để chặn dịch vụ, số lượng 0
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
+	If DataExchange.Load Then
+		Return;
+	EndIf;
 	For Each Row In Goods Do
 		Row.Amount = Row.Quantity * Row.Price;
 	EndDo;
+	If WriteMode = DocumentWriteMode.Posting And Not CheckFilling() Then
+		Cancel = True;
+	EndIf;
 EndProcedure
 
 // Ghi tăng tồn kho; ghi sổ lại sau khi sửa giảm số lượng thì không cho tồn âm

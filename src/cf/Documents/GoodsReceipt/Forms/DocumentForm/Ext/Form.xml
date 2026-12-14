@@ -1,0 +1,97 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<Form xmlns="http://v8.1c.ru/8.3/xcf/logform" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:dcscor="http://v8.1c.ru/8.1/data-composition-system/core" xmlns:dcssch="http://v8.1c.ru/8.1/data-composition-system/schema" xmlns:dcsset="http://v8.1c.ru/8.1/data-composition-system/settings" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.20">
+	<AutoTime>CurrentOrLast</AutoTime>
+	<UsePostingMode>Auto</UsePostingMode>
+	<RepostOnWrite>true</RepostOnWrite>
+	<AutoCommandBar name="FormCommandBar" id="-1"/>
+	<ChildItems>
+		<InputField name="Number" id="1">
+			<DataPath>Object.Number</DataPath>
+			<ContextMenu name="NumberContextMenu" id="2"/>
+			<ExtendedTooltip name="NumberExtendedTooltip" id="3"/>
+		</InputField>
+		<InputField name="Date" id="4">
+			<DataPath>Object.Date</DataPath>
+			<ContextMenu name="DateContextMenu" id="5"/>
+			<ExtendedTooltip name="DateExtendedTooltip" id="6"/>
+		</InputField>
+		<InputField name="Supplier" id="7">
+			<DataPath>Object.Supplier</DataPath>
+			<ContextMenu name="SupplierContextMenu" id="8"/>
+			<ExtendedTooltip name="SupplierExtendedTooltip" id="9"/>
+		</InputField>
+		<InputField name="SupplierInvoiceNo" id="30">
+			<DataPath>Object.SupplierInvoiceNo</DataPath>
+			<ContextMenu name="SupplierInvoiceNoContextMenu" id="31"/>
+			<ExtendedTooltip name="SupplierInvoiceNoExtendedTooltip" id="32"/>
+		</InputField>
+		<InputField name="Responsible" id="33">
+			<DataPath>Object.Responsible</DataPath>
+			<ContextMenu name="ResponsibleContextMenu" id="34"/>
+			<ExtendedTooltip name="ResponsibleExtendedTooltip" id="35"/>
+		</InputField>
+		<Table name="Goods" id="10">
+			<DataPath>Object.Goods</DataPath>
+			<RowFilter xsi:nil="true"/>
+			<ContextMenu name="GoodsContextMenu" id="11"/>
+			<AutoCommandBar name="GoodsCommandBar" id="12"/>
+			<ExtendedTooltip name="GoodsExtendedTooltip" id="13"/>
+			<SearchStringAddition name="GoodsSearchString" id="20">
+				<AdditionSource>
+					<Item>Goods</Item>
+					<Type>SearchStringRepresentation</Type>
+				</AdditionSource>
+				<ContextMenu name="GoodsSearchStringContextMenu" id="21"/>
+				<ExtendedTooltip name="GoodsSearchStringExtendedTooltip" id="22"/>
+			</SearchStringAddition>
+			<ViewStatusAddition name="GoodsViewStatus" id="23">
+				<AdditionSource>
+					<Item>Goods</Item>
+					<Type>ViewStatusRepresentation</Type>
+				</AdditionSource>
+				<ContextMenu name="GoodsViewStatusContextMenu" id="24"/>
+				<ExtendedTooltip name="GoodsViewStatusExtendedTooltip" id="25"/>
+			</ViewStatusAddition>
+			<SearchControlAddition name="GoodsSearchControl" id="26">
+				<AdditionSource>
+					<Item>Goods</Item>
+					<Type>SearchControl</Type>
+				</AdditionSource>
+				<ContextMenu name="GoodsSearchControlContextMenu" id="27"/>
+				<ExtendedTooltip name="GoodsSearchControlExtendedTooltip" id="28"/>
+			</SearchControlAddition>
+			<ChildItems>
+				<InputField name="GoodsItem" id="14">
+					<DataPath>Object.Goods.Item</DataPath>
+					<ContextMenu name="GoodsItemContextMenu" id="15"/>
+					<ExtendedTooltip name="GoodsItemExtendedTooltip" id="16"/>
+				</InputField>
+				<InputField name="GoodsQuantity" id="17">
+					<DataPath>Object.Goods.Quantity</DataPath>
+					<ContextMenu name="GoodsQuantityContextMenu" id="18"/>
+					<ExtendedTooltip name="GoodsQuantityExtendedTooltip" id="19"/>
+				</InputField>
+				<InputField name="GoodsPrice" id="36">
+					<DataPath>Object.Goods.Price</DataPath>
+					<ContextMenu name="GoodsPriceContextMenu" id="37"/>
+					<ExtendedTooltip name="GoodsPriceExtendedTooltip" id="38"/>
+				</InputField>
+				<InputField name="GoodsAmount" id="39">
+					<DataPath>Object.Goods.Amount</DataPath>
+					<ReadOnly>true</ReadOnly>
+					<ContextMenu name="GoodsAmountContextMenu" id="40"/>
+					<ExtendedTooltip name="GoodsAmountExtendedTooltip" id="41"/>
+				</InputField>
+			</ChildItems>
+		</Table>
+	</ChildItems>
+	<Attributes>
+		<Attribute name="Object" id="1">
+			<Type>
+				<v8:Type>cfg:DocumentObject.GoodsReceipt</v8:Type>
+			</Type>
+			<MainAttribute>true</MainAttribute>
+			<SavedData>true</SavedData>
+		</Attribute>
+	</Attributes>
+</Form>
