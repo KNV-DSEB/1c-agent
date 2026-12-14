@@ -427,6 +427,36 @@ Function WriteFailsWith(Object, WriteMode, ExpectedText)
 	
 EndFunction
 
+// Chạy SKD chính của báo cáo với cài đặt mặc định, trả về ValueTable (mỗi dòng là một bản ghi chi tiết).
+Function ReportTable(ReportName)
+	
+	Schema = Reports[ReportName].GetTemplate("MainDataCompositionSchema");
+	Composer = New DataCompositionTemplateComposer;
+	Template = Composer.Execute(Schema, Schema.DefaultSettings, , , Type("DataCompositionValueCollectionTemplateGenerator"));
+	Processor = New DataCompositionProcessor;
+	Processor.Initialize(Template);
+	Table = New ValueTable;
+	Output = New DataCompositionResultValueCollectionOutputProcessor;
+	Output.SetObject(Table);
+	Output.Output(Processor);
+	Return Table;
+	
+EndFunction
+
+// R2 chạy được: >= 15 mặt hàng không phải dịch vụ; "Lõi than nén CTO" tồn 0. Lỗi chạy báo ra file thay vì treo build.
+Function R2Runs(Text)
+	
+	Try
+		Table = ReportTable("StockAndFilterDemand");
+		CtoRow = Table.Find(ItemRef("Lõi than nén CTO"), "Item");
+		Return Table.Count() >= 15 And CtoRow <> Undefined And CtoRow.InStock = 0;
+	Except
+		Text.AddLine("Error	R2_Runs	" + ErrorDescription());
+		Return False;
+	EndTry;
+	
+EndFunction
+
 // Các kiểm tra tự động của giải pháp; mỗi task thêm kiểm vào đây. Kết quả vào file đếm.
 Procedure RunChecks(Text)
 	
@@ -454,6 +484,9 @@ Procedure RunChecks(Text)
 	AddCheck(Text, "Stock_PP_110", StockQuantity("Lõi PP 5 micron") = 110);
 	AddCheck(Text, "Stock_CTO_0", StockQuantity("Lõi than nén CTO") = 0);
 	AddCheck(Text, "Stock_RO9_6", StockQuantity("Máy lọc RO 9 lõi gia đình") = 6);
+		
+		// R2: báo cáo tồn kho chạy được trên dữ liệu mẫu
+		AddCheck(Text, "R2_Runs", R2Runs(Text));
 	
 EndProcedure
 

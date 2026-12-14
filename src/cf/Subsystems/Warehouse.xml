@@ -15,7 +15,7 @@
 			<UseOneCommand>false</UseOneCommand>
 			<Explanation/>
 			<Picture/>
-			<Content><xr:Item xsi:type="xr:MDObjectRef">Catalog.Items</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Catalog.Units</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Catalog.Suppliers</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Document.GoodsReceipt</xr:Item></Content>
+			<Content><xr:Item xsi:type="xr:MDObjectRef">Catalog.Items</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Catalog.Units</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Catalog.Suppliers</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Document.GoodsReceipt</xr:Item><xr:Item xsi:type="xr:MDObjectRef">Report.StockAndFilterDemand</xr:Item></Content>
 		</Properties>
 		<ChildObjects/>
 	</Subsystem>

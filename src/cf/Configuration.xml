@@ -259,6 +259,7 @@
 			<Catalog>Suppliers</Catalog>
 			<Document>GoodsReceipt</Document>
 			<Enum>ItemTypes</Enum>
+			<Report>StockAndFilterDemand</Report>
 			<AccumulationRegister>Stock</AccumulationRegister>
 		</ChildObjects>
 	</Configuration>
