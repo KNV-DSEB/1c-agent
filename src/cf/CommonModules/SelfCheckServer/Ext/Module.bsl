@@ -142,6 +142,11 @@ Procedure RunChecks(Text) Export
 		And HoaSenBalance >= HoaSenAcceptance.Total / 2 - 0.5 And HoaSenBalance <= HoaSenAcceptance.Total / 2 + 0.5);
 	AddCheck(Text, "CS_Open_4", OpenDebtCount() = 4);
 	AddCheck(Text, "CR_Count_9", DocumentCount("CashReceipt") = 9);
+	
+	// R1, R6: báo cáo tác nghiệp (thiết bị đến hạn thay lõi, lịch bảo trì)
+	AddCheck(Text, "R1_Rows_15Dec", R1Rows(Text, Date(2026, 12, 15), "R1_Rows_15Dec"));
+	AddCheck(Text, "R1_Rows_22Dec", R1Rows(Text, Date(2026, 12, 22), "R1_Rows_22Dec"));
+	AddCheck(Text, "R6_Rows_3", R6Rows(Text));
 
 EndProcedure
 
@@ -263,6 +268,63 @@ Function R2CtoShort(Text)
 		Return CtoRow <> Undefined And CtoRow.Remaining = -1;
 	Except
 		Text.AddLine("Error" + Chars.Tab + "R2_CTO_Short" + Chars.Tab
+			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
+		Return False;
+	EndTry;
+	
+EndFunction
+
+// R1 tại ngày báo cáo: đúng 5 dòng, tập cặp (khách, lõi) khớp seed-plan. Lỗi chạy báo ra file thay vì treo build.
+Function R1Rows(Text, ReportDate, CheckName)
+	
+	Try
+		Table = ReportTable("FilterDueEquipment", ReportDate);
+		Found = New Map;
+		DetailRows = 0;
+		For Each Row In Table Do
+			If ValueIsFilled(Row.Filter) Then // bỏ dòng nhóm
+				DetailRows = DetailRows + 1;
+				Found.Insert(Row.Customer.Description + "|" + Row.Filter.Description, True);
+			EndIf;
+		EndDo;
+		Expected = New Array;
+		Expected.Add("Chị Trần Thị Hoa|Lõi PP 5 micron");
+		Expected.Add("Anh Nguyễn Văn Hải|Lõi than hoạt tính GAC");
+		Expected.Add("Anh Nguyễn Văn Hải|Lõi than nén CTO");
+		Expected.Add("Phòng khám Đa khoa An Tâm|Lõi PP 5 micron");
+		Expected.Add("Anh Lê Quang Vinh|Lõi PP 5 micron");
+		If DetailRows <> 5 Or Found.Count() <> 5 Then
+			Text.AddLine("Error" + Chars.Tab + CheckName + Chars.Tab + "Số dòng " + DetailRows);
+			Return False;
+		EndIf;
+		For Each ExpectedPair In Expected Do
+			If Found.Get(ExpectedPair) = Undefined Then
+				Text.AddLine("Error" + Chars.Tab + CheckName + Chars.Tab + "Thiếu " + ExpectedPair);
+				Return False;
+			EndIf;
+		EndDo;
+		Return True;
+	Except
+		Text.AddLine("Error" + Chars.Tab + CheckName + Chars.Tab
+			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
+		Return False;
+	EndTry;
+	
+EndFunction
+
+// R6: đúng 3 phiếu Kế hoạch (16/12 Chị Hoa, 18/12 An Tâm, 28/12 Anh Vinh).
+Function R6Rows(Text)
+	
+	Try
+		Rows = 0;
+		For Each Row In ReportTable("TechnicianSchedule") Do
+			If ValueIsFilled(Row.Document) Then // bỏ dòng nhóm
+				Rows = Rows + 1;
+			EndIf;
+		EndDo;
+		Return Rows = 3;
+	Except
+		Text.AddLine("Error" + Chars.Tab + "R6_Rows_3" + Chars.Tab
 			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
 		Return False;
 	EndTry;

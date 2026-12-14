@@ -12,8 +12,9 @@
 | R4 | Doanh thu theo mảng theo tháng | Quản trị | `Director` | Doanh thu bán thiết bị, lắp đặt, bảo trì từng tháng thế nào, nhóm khách nào đóng góp nhiều? | AR `Sales.Turnovers` (Month) | `BeginOfPeriod`, `EndOfPeriod` (mặc định năm hiện tại) | Bảng chéo Tháng × Mảng + biểu đồ cột chồng (trục Tháng, series Mảng) |
 | R5 | Công nợ theo tuổi nợ và xếp hạng khách | Quản trị | `Director` | Bao nhiêu tiền quá hạn theo từng nhóm tuổi nợ, khách nào mang lại doanh thu lớn nhất và đang nợ bao nhiêu? | AR `CustomerSettlements.Balance` + AR `Sales.Turnovers` | `ReportDate`, `BeginOfPeriod`, `EndOfPeriod` | Bảng khách sắp giảm theo doanh thu, cột theo nhóm tuổi nợ |
 
-Cần kiểm khi nạp SKD: biểu thức `CurrentDate()` của tham số (phương án thay: kiểu StandardBeginningDate = Today);
-`DATEADD` với đối số thứ ba là trường `C.DueWarningDays`; nối chéo bằng dấu phẩy với bảng `Constants`.
+Đã kiểm khi nạp SKD (nền tảng 8.3.27, build sạch, tự kiểm PASS): biểu thức `CurrentDate()` của tham số chạy được;
+`DATEADD` nhận đối số thứ ba là trường `C.Value`; nối chéo bằng dấu phẩy với bảng `Constant.DueWarningDays` chạy được
+(không cần truy vấn lồng). Tên bảng là `Constant.DueWarningDays`, không phải `Constants`.
 
 Đủ hai nhóm của đề (mục 5.3): 4 tác nghiệp (Kinh doanh, Kỹ thuật, Kho, Kế toán mỗi bộ phận có ít nhất 1), 2 quản trị
 cho Giám đốc. Dữ liệu mẫu (`seed-plan.md`) làm mỗi báo cáo có dòng ý nghĩa trong tuần chấm 15–22/12/2026.
@@ -32,13 +33,14 @@ SELECT
 	FR.NextDueDate AS NextDueDate,
 	DATEDIFF(&ReportDate, FR.NextDueDate, DAY) AS DaysLeft
 FROM
-	InformationRegister.FilterReplacements.SliceLast(&ReportDate, ) AS FR,
-	Constants AS C
+	InformationRegister.FilterReplacements.SliceLast(ENDOFPERIOD(&ReportDate, DAY), ) AS FR,
+	Constant.DueWarningDays AS C
 WHERE
-	FR.NextDueDate <= DATEADD(&ReportDate, DAY, C.DueWarningDays)
+	FR.NextDueDate <= DATEADD(&ReportDate, DAY, C.Value)
 ```
 
-Số ngày cảnh báo đọc thẳng từ Constant `DueWarningDays`, nên Giám đốc đổi tham số là báo cáo đổi theo.
+Số ngày cảnh báo đọc thẳng từ Constant `DueWarningDays` (bảng `Constant.DueWarningDays`, trường `Value`), nên Giám đốc đổi
+tham số là báo cáo đổi theo. Mốc `ENDOFPERIOD(&ReportDate, DAY)` để bản ghi thay lõi cùng ngày báo cáo được tính.
 
 ### R2
 
@@ -50,13 +52,13 @@ SELECT
 	ISNULL(S.QuantityBalance, 0) - ISNULL(D.Demand, 0) AS Remaining
 FROM
 	Catalog.Items AS Items
-		LEFT JOIN AccumulationRegister.Stock.Balance(&ReportDate, ) AS S
+		LEFT JOIN AccumulationRegister.Stock.Balance(ENDOFPERIOD(&ReportDate, DAY), ) AS S
 		ON S.Item = Items.Ref
 		LEFT JOIN (SELECT
 			FR.Filter AS Filter,
 			COUNT(*) AS Demand
 		FROM
-			InformationRegister.FilterReplacements.SliceLast(&ReportDate, ) AS FR
+			InformationRegister.FilterReplacements.SliceLast(ENDOFPERIOD(&ReportDate, DAY), ) AS FR
 		WHERE
 			FR.NextDueDate <= DATEADD(&ReportDate, DAY, 30)
 		GROUP BY
@@ -149,13 +151,21 @@ SELECT
 	MO.Customer AS Customer,
 	MO.Customer.ServiceArea AS ServiceArea,
 	MO.Equipment AS Equipment,
-	MO.Ref AS Document
+	MO.Ref AS Document,
+	CASE
+		WHEN MO.PlannedDate < BEGINOFPERIOD(&ReportDate, DAY)
+			THEN TRUE
+		ELSE FALSE
+	END AS IsLate
 FROM
 	Document.MaintenanceOrder AS MO
 WHERE
 	MO.Status = VALUE(Enum.MaintenanceStatuses.Planned)
 	AND NOT MO.DeletionMark
 ```
+
+Cột `IsLate` (trễ hẹn) so `PlannedDate` với đầu ngày `&ReportDate` (mặc định `CurrentDate()`); báo cáo tô đỏ khi `IsLate = TRUE`.
+Không lọc theo ngày: kỹ thuật viên lọc `Technician`, `PlannedDate` trong cài đặt người dùng.
 
 ## Quyền đọc cần cho từng báo cáo
 

@@ -60,7 +60,7 @@ FROM
 			FR.Filter AS Filter,
 			COUNT(*) AS Demand
 		FROM
-			InformationRegister.FilterReplacements.SliceLast(&amp;ReportDate, ) AS FR
+			InformationRegister.FilterReplacements.SliceLast(ENDOFPERIOD(&amp;ReportDate, DAY), ) AS FR
 		WHERE
 			FR.NextDueDate &lt;= DATEADD(&amp;ReportDate, DAY, 30)
 		GROUP BY

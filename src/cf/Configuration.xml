@@ -291,6 +291,8 @@
 			<Enum>MaintenanceStatuses</Enum>
 			<Enum>PaymentMethods</Enum>
 			<Report>StockAndFilterDemand</Report>
+			<Report>FilterDueEquipment</Report>
+			<Report>TechnicianSchedule</Report>
 			<DataProcessor>SystemSettings</DataProcessor>
 			<InformationRegister>ItemPrices</InformationRegister>
 			<InformationRegister>FilterReplacements</InformationRegister>
