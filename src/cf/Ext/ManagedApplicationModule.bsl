@@ -6,12 +6,22 @@ Procedure OnStart()
 	
 	If StrStartsWith(LaunchParameter, "SeedDemoData") Or StrStartsWith(LaunchParameter, "RecordCounts") Then
 		Parts = StrSplit(LaunchParameter, ";");
-		If Parts[0] = "SeedDemoData" Then
-			DemoDataServer.FillAll();
-		EndIf;
-		If Parts.Count() > 1 Then
-			DemoDataServer.WriteRecordCounts(Parts[1]);
-		EndIf;
+		// Lỗi lúc chạy thì ghi một dòng Error vào file đếm, không để hộp thoại lỗi treo build.
+		Try
+			If Parts[0] = "SeedDemoData" Then
+				DemoDataServer.FillAll();
+			EndIf;
+			If Parts.Count() > 1 Then
+				DemoDataServer.WriteRecordCounts(Parts[1]);
+			EndIf;
+		Except
+			If Parts.Count() > 1 Then
+				ErrorText = StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " ");
+				Text = New TextDocument;
+				Text.AddLine("Error" + Chars.Tab + "OnStart" + Chars.Tab + ErrorText);
+				Text.Write(Parts[1], TextEncoding.UTF8);
+			EndIf;
+		EndTry;
 		Exit(False);
 	EndIf;
 	

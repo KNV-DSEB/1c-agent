@@ -451,7 +451,8 @@ Function R2Runs(Text)
 		CtoRow = Table.Find(ItemRef("Lõi than nén CTO"), "Item");
 		Return Table.Count() >= 15 And CtoRow <> Undefined And CtoRow.InStock = 0;
 	Except
-		Text.AddLine("Error	R2_Runs	" + ErrorDescription());
+		Text.AddLine("Error" + Chars.Tab + "R2_Runs" + Chars.Tab
+			+ StrReplace(StrReplace(ErrorDescription(), Chars.LF, " "), Chars.CR, " "));
 		Return False;
 	EndTry;
 	

@@ -67,7 +67,11 @@ function Invoke-1C {
     if ($Mode -eq "ENTERPRISE") { $common += " /DisableStartupMessages" }
     $all = "$Mode $Arguments $common"
     Write-Host ">> $exe $all" -ForegroundColor Cyan
-    $p = Start-Process -FilePath $exe -ArgumentList $all -Wait -PassThru -WindowStyle Hidden
+    $p = Start-Process -FilePath $exe -ArgumentList $all -PassThru -WindowStyle Hidden
+    if (-not $p.WaitForExit(900000)) {
+        $p.Kill()
+        throw "1C quá thời gian: $LogName"
+    }
     $text = ""
     if (Test-Path $log) { $text = Get-Content $log -Raw -ErrorAction SilentlyContinue }
     if ($text) { Write-Host $text }

@@ -178,6 +178,9 @@ def check_counts(path: Path, objs: list[tuple[str, str]]) -> None:
     checks_pass = 0
     for line in text.splitlines():
         parts = line.split("\t")
+        if parts[0] == "Error":
+            err("Lỗi chạy tự kiểm " + " ".join(parts[1:]))
+            continue
         if parts[0] == "Check":
             status = parts[2].strip() if len(parts) >= 3 else ""
             name = parts[1] if len(parts) >= 2 else "?"
@@ -204,6 +207,8 @@ def check_counts(path: Path, objs: list[tuple[str, str]]) -> None:
                 err(f"Mục 5.5: {parts[0]} chỉ có {n} bản ghi (cần ≥ 5)")
             elif kind.endswith("Register") and n == 0:
                 warn(f"{parts[0]} chưa có bản ghi nào: báo cáo dựa trên nó sẽ trống")
+    if not re.search(r"^Check\tSmoke\t", text, re.M):
+        err("File đếm không có dòng Check Smoke: tự kiểm chưa chạy xong")
     for t, n in objs:
         if t == "Role" and n not in roles_with_user:
             err(f"Mục 5.4: vai trò {n} chưa có tài khoản người dùng nào")
