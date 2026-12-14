@@ -331,8 +331,10 @@ EndFunction
 // Tài khoản không mật khẩu, mỗi vai trò ít nhất một tài khoản (mục 5.4). Admin tạo đầu tiên.
 Procedure CreateUsers()
 	
-	CreateUser("Admin", "Quản trị hệ thống", "FullRights");
-	// TODO (roles-security): thêm user theo data/seed/users.csv
+	CreateUser("Admin", "Quản trị hệ thống", "FullRights;SystemAdministrator;InteractiveOpenExtReportsAndDataProcessors");
+	CreateUser("ThuKho", "Bùi Thị Mai (Thủ kho)", "Warehouse");
+	CreateUser("KeToan", "Đặng Thu Trang (Kế toán)", "Accountant");
+	// TODO: GiamDoc, KinhDoanh, TruongKyThuat, KyThuatVien khi các vai trò Director, Sales, TechLead, Technician có (QT sau)
 	
 EndProcedure
 
@@ -488,6 +490,21 @@ Procedure RunChecks(Text)
 		
 		// R2: báo cáo tồn kho chạy được trên dữ liệu mẫu
 		AddCheck(Text, "R2_Runs", R2Runs(Text));
+	
+	// Roles: tài khoản không mật khẩu; Kho ghi sổ được phiếu nhập, Kế toán chỉ đọc
+	NoPassword = True;
+	For Each User In InfoBaseUsers.GetUsers() Do
+		If User.PasswordIsSet Then
+			NoPassword = False;
+		EndIf;
+	EndDo;
+	AddCheck(Text, "Roles_UsersNoPassword", NoPassword);
+	GoodsReceiptMeta = Metadata.Documents.GoodsReceipt;
+	AddCheck(Text, "Role_Warehouse_PostGR",
+		AccessRight("InteractivePosting", GoodsReceiptMeta, Metadata.Roles.Warehouse));
+	AddCheck(Text, "Role_Accountant_NoPostGR",
+		Not AccessRight("InteractivePosting", GoodsReceiptMeta, Metadata.Roles.Accountant)
+		And AccessRight("Read", GoodsReceiptMeta, Metadata.Roles.Accountant));
 	
 EndProcedure
 

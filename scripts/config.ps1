@@ -68,6 +68,7 @@ function Invoke-1C {
     $all = "$Mode $Arguments $common"
     Write-Host ">> $exe $all" -ForegroundColor Cyan
     $p = Start-Process -FilePath $exe -ArgumentList $all -PassThru -WindowStyle Hidden
+    $null = $p.Handle  # giữ handle để ExitCode có giá trị trên Windows PowerShell 5.1
     if (-not $p.WaitForExit(900000)) {
         $p.Kill()
         throw "1C quá thời gian: $LogName"
