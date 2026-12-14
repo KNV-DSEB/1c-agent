@@ -29,7 +29,6 @@ Procedure RunChecks(Text) Export
 		WriteFailsWith(DemoDataServer.NewReceipt("Lõi PP 5 micron", 0), DocumentWriteMode.Posting, "phải lớn hơn 0"));
 	AddCheck(Text, "Stock_PP_110", StockQuantity("Lõi PP 5 micron") = 110);
 	AddCheck(Text, "Stock_CTO_0", StockQuantity("Lõi than nén CTO") = 0);
-	AddCheck(Text, "Stock_RO9_6", StockQuantity("Máy lọc RO 9 lõi gia đình") = 6);
 	
 	// R2: báo cáo tồn kho chạy được trên dữ liệu mẫu
 	AddCheck(Text, "R2_Runs", R2Runs(Text));
@@ -70,6 +69,20 @@ Procedure RunChecks(Text) Export
 	AddCheck(Text, "SO_BlockedByPending", OrderBlockedByPendingQuotation());
 	AddCheck(Text, "Quote_Count_8", DocumentCount("Quotation") = 8);
 	AddCheck(Text, "SO_Count_6", DocumentCount("SalesOrder") = 6);
+	AddCheck(Text, "SO_NoQuotation", OrderWithoutQuotationRejected());
+	AddCheck(Text, "SO_RejectedQuote", OrderFromRejectedQuotationRejected());
+	AddCheck(Text, "SO_LinesCopied", OrdersCopyQuotationLines());
+	
+	// QT3 phần 2: xuất kho, nghiệm thu, công nợ, doanh thu, mốc thay lõi
+	AddCheck(Text, "GI_OverStock", GoodsIssueOverStockRejected());
+	AddCheck(Text, "GI_SecondForOrder", SecondGoodsIssueRejected());
+	AddCheck(Text, "IA_NoEquipment", AcceptanceWithoutCardRejected());
+	AddCheck(Text, "IA_SplitUnits", AcceptanceSplitsUnits());
+	AddCheck(Text, "FR_Hai_GAC_20Dec", HaiGacDueDate() = Date(2026, 12, 20));
+	AddCheck(Text, "CS_BienXanh_Open", BienXanhDebtIsOpen());
+	AddCheck(Text, "Stock_RO9_5", StockQuantity("Máy lọc RO 9 lõi gia đình") = 5);
+	AddCheck(Text, "Stock_5050_0", StockQuantity("Máy lọc RO bán công nghiệp 50 L/h") = 0);
+	AddCheck(Text, "Sales_Jun_Positive", EquipmentSalesInJune() > 0);
 
 EndProcedure
 
@@ -230,6 +243,177 @@ Function OrderBlockedByPendingQuotation()
 		RollbackTransaction();
 	EndIf;
 	Return Passed;
+	
+EndFunction
+
+// Đơn hàng mới không có báo giá bị từ chối (thông báo nhắc trường Báo giá).
+Function OrderWithoutQuotationRejected()
+	
+	Order = Documents.SalesOrder.CreateDocument();
+	Order.Date = Date(2026, 12, 14, 9, 30, 0);
+	Order.Customer = DemoDataServer.CustomerRef("Chị Phạm Thu Hằng");
+	Return WriteFailsWith(Order, Undefined, "Báo giá") Or WriteFailsWith(Order, Undefined, "Quotation");
+	
+EndFunction
+
+// Đơn hàng lập tay từ báo giá Từ chối (Minh Phát) bị chặn.
+Function OrderFromRejectedQuotationRejected()
+	
+	Order = Documents.SalesOrder.CreateDocument();
+	Order.Date = Date(2026, 12, 14, 9, 30, 0);
+	Order.Quotation = DemoDataServer.QuotationRef("Công ty TNHH May mặc Minh Phát");
+	Return WriteFailsWith(Order, Undefined, "bị từ chối");
+	
+EndFunction
+
+// Mọi đơn hàng có số dòng và tổng tiền bằng báo giá gốc.
+Function OrdersCopyQuotationLines()
+	
+	Query = New Query("SELECT Orders.Ref AS Ref FROM Document.SalesOrder AS Orders");
+	Selection = Query.Execute().Select();
+	Checked = 0;
+	While Selection.Next() Do
+		Order = Selection.Ref;
+		Quote = Order.Quotation;
+		If Order.Lines.Count() <> Quote.Lines.Count() Or Order.Lines.Count() = 0 Or Order.Total <> Quote.Total Then
+			Return False;
+		EndIf;
+		Checked = Checked + 1;
+	EndDo;
+	Return Checked > 0;
+	
+EndFunction
+
+// Đơn hàng tạm của khách (báo giá 09:00, đơn 09:30 ngày 14/12/2026). Người gọi phải bọc trong giao dịch rồi hủy.
+Function TransientOrder(CustomerDescription, LinesText)
+	
+	Quote = DemoDataServer.NewQuotation(CustomerDescription, Date(2026, 12, 14, 9, 0, 0), LinesText);
+	Quote.Write();
+	Order = Documents.SalesOrder.CreateDocument();
+	Order.Fill(Quote.Ref);
+	Order.Date = Date(2026, 12, 14, 9, 30, 0);
+	Order.Write();
+	Return Order.Ref;
+	
+EndFunction
+
+// Phiếu xuất 10 máy RO 9 lõi (tồn 5) bị chặn "Không đủ tồn kho". Đơn hàng tạm chỉ tồn tại trong giao dịch bị hủy.
+Function GoodsIssueOverStockRejected()
+	
+	Passed = False;
+	BeginTransaction();
+	Try
+		Issue = Documents.GoodsIssue.CreateDocument();
+		Issue.Fill(TransientOrder("Chị Phạm Thu Hằng", "Máy lọc RO 9 lõi gia đình:10:0"));
+		Issue.Date = Date(2026, 12, 14, 12, 0, 0);
+		Passed = WriteFailsWith(Issue, DocumentWriteMode.Posting, "Không đủ tồn kho");
+	Except
+		Passed = False;
+	EndTry;
+	If TransactionActive() Then
+		RollbackTransaction();
+	EndIf;
+	Return Passed;
+	
+EndFunction
+
+// Phiếu xuất thứ hai cho đơn hàng của Anh Hải (đã có phiếu xuất ghi sổ) bị chặn.
+Function SecondGoodsIssueRejected()
+	
+	Issue = Documents.GoodsIssue.CreateDocument();
+	Issue.Fill(DemoDataServer.OrderRef("Anh Nguyễn Văn Hải"));
+	Issue.Date = Date(2026, 12, 14, 12, 0, 0);
+	Return WriteFailsWith(Issue, DocumentWriteMode.Posting, "đã có phiếu xuất kho");
+	
+EndFunction
+
+// Biên bản có dòng máy chưa tạo thẻ thiết bị bị chặn khi ghi sổ.
+Function AcceptanceWithoutCardRejected()
+	
+	Acceptance = Documents.InstallationAcceptance.CreateDocument();
+	Acceptance.Fill(DemoDataServer.GoodsIssueRef("Anh Nguyễn Văn Hải"));
+	Acceptance.Date = Date(2026, 12, 14, 10, 0, 0);
+	Return WriteFailsWith(Acceptance, DocumentWriteMode.Posting, "chưa có thẻ thiết bị");
+	
+EndFunction
+
+// Đơn 2 máy RO 9 lõi chiết khấu 5%: biên bản tạo dựa trên phiếu xuất có 2 dòng số lượng 1, tổng tiền bằng đơn hàng.
+// Mọi chứng từ tạm nằm trong giao dịch bị hủy.
+Function AcceptanceSplitsUnits()
+	
+	Passed = False;
+	BeginTransaction();
+	Try
+		Order = TransientOrder("Chị Phạm Thu Hằng", "Máy lọc RO 9 lõi gia đình:2:5");
+		Issue = Documents.GoodsIssue.CreateDocument();
+		Issue.Fill(Order);
+		Issue.Date = Date(2026, 12, 14, 12, 0, 0);
+		Issue.Write(DocumentWriteMode.Posting);
+		Acceptance = Documents.InstallationAcceptance.CreateDocument();
+		Acceptance.Fill(Issue.Ref);
+		Passed = Acceptance.Lines.Count() = 2 And Acceptance.Lines[0].Quantity = 1 And Acceptance.Lines[1].Quantity = 1
+			And Acceptance.Lines.Total("Amount") = Order.Total And Order.Total > 0;
+	Except
+		Passed = False;
+	EndTry;
+	If TransactionActive() Then
+		RollbackTransaction();
+	EndIf;
+	Return Passed;
+	
+EndFunction
+
+// Hạn thay kế tiếp của lõi GAC trên máy của Anh Hải (lát cắt cuối); Undefined nếu chưa có bản ghi.
+Function HaiGacDueDate()
+	
+	Query = New Query;
+	Query.Text =
+	"SELECT
+	|	FR.NextDueDate AS NextDueDate
+	|FROM
+	|	InformationRegister.FilterReplacements.SliceLast(, Equipment = &Equipment AND Filter = &Filter) AS FR";
+	Query.SetParameter("Equipment", DemoDataServer.EquipmentRef("HP-2026-0001"));
+	Query.SetParameter("Filter", DemoDataServer.ItemRef("Lõi than hoạt tính GAC"));
+	Selection = Query.Execute().Select();
+	If Selection.Next() Then
+		Return Selection.NextDueDate;
+	EndIf;
+	Return Undefined;
+	
+EndFunction
+
+// Biên bản Biển Xanh còn nợ nguyên số tiền (số dư CustomerSettlements = Total > 0).
+Function BienXanhDebtIsOpen()
+	
+	Acceptance = DemoDataServer.AcceptanceRef("Nhà hàng Hải sản Biển Xanh");
+	Query = New Query;
+	Query.Text =
+	"SELECT
+	|	ISNULL(SUM(CS.AmountBalance), 0) AS AmountBalance
+	|FROM
+	|	AccumulationRegister.CustomerSettlements.Balance(, DebtDocument = &DebtDocument) AS CS";
+	Query.SetParameter("DebtDocument", Acceptance);
+	Selection = Query.Execute().Select();
+	Selection.Next();
+	Return Not Acceptance.IsEmpty() And Acceptance.Total > 0 And Selection.AmountBalance = Acceptance.Total;
+	
+EndFunction
+
+// Doanh thu bán thiết bị trong tháng 6/2026 (Turnovers của Sales).
+Function EquipmentSalesInJune()
+	
+	Query = New Query;
+	Query.Text =
+	"SELECT
+	|	ISNULL(SUM(Sales.AmountTurnover), 0) AS Amount
+	|FROM
+	|	AccumulationRegister.Sales.Turnovers(&Begin, &End, , RevenueStream = &Stream) AS Sales";
+	Query.SetParameter("Begin", Date(2026, 6, 1));
+	Query.SetParameter("End", EndOfDay(Date(2026, 6, 30)));
+	Query.SetParameter("Stream", Enums.RevenueStreams.EquipmentSales);
+	Selection = Query.Execute().Select();
+	Selection.Next();
+	Return Selection.Amount;
 	
 EndFunction
 

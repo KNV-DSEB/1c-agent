@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<MetaDataObject xmlns="http://v8.1c.ru/8.3/MDClasses" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:cmi="http://v8.1c.ru/8.2/managed-application/cmi" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xen="http://v8.1c.ru/8.3/xcf/enums" xmlns:xpr="http://v8.1c.ru/8.3/xcf/predef" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.20">
+	<AccumulationRegister uuid="98beb896-453e-4cbc-a95e-dbab3769b9ba">
+		<InternalInfo>
+			<xr:GeneratedType name="AccumulationRegisterRecord.CustomerSettlements" category="Record">
+				<xr:TypeId>9002f3ff-c322-46ab-b768-29d7b23e79f6</xr:TypeId>
+				<xr:ValueId>785a9584-bd93-4f38-be94-76f65874bcb4</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="AccumulationRegisterManager.CustomerSettlements" category="Manager">
+				<xr:TypeId>00d766a3-9328-44bc-9754-7fb353b321a8</xr:TypeId>
+				<xr:ValueId>52458a0d-568b-481b-88bf-44e44b624301</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="AccumulationRegisterSelection.CustomerSettlements" category="Selection">
+				<xr:TypeId>6defd097-6bb1-4838-9e1d-647bb39b818a</xr:TypeId>
+				<xr:ValueId>15dac310-65cc-4e6f-a097-3325f8a41b65</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="AccumulationRegisterList.CustomerSettlements" category="List">
+				<xr:TypeId>0be2f650-a655-411b-89f4-062264252065</xr:TypeId>
+				<xr:ValueId>61eee195-6050-4e9d-8c47-c84ffc6ca8c9</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="AccumulationRegisterRecordSet.CustomerSettlements" category="RecordSet">
+				<xr:TypeId>b6c444ce-9c5c-4225-86d7-d6a030013564</xr:TypeId>
+				<xr:ValueId>9d90d0a6-2cd5-4fb5-87e5-dfdc3d78dc53</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="AccumulationRegisterRecordKey.CustomerSettlements" category="RecordKey">
+				<xr:TypeId>584b073a-09d9-41ce-93ce-9f3d87e7f332</xr:TypeId>
+				<xr:ValueId>59e15f6c-f1c9-4430-b0e6-7d39a42580dc</xr:ValueId>
+			</xr:GeneratedType>
+		</InternalInfo>
+		<Properties>
+			<Name>CustomerSettlements</Name>
+			<Synonym>
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Công nợ khách hàng</v8:content>
+				</v8:item>
+			</Synonym>
+			<Comment/>
+			<UseStandardCommands>true</UseStandardCommands>
+			<DefaultListForm/>
+			<AuxiliaryListForm/>
+			<RegisterType>Balance</RegisterType>
+			<IncludeHelpInContents>false</IncludeHelpInContents>
+			<DataLockControlMode>Managed</DataLockControlMode>
+			<FullTextSearch>DontUse</FullTextSearch>
+			<EnableTotalsSplitting>false</EnableTotalsSplitting>
+			<ListPresentation/>
+			<ExtendedListPresentation/>
+			<Explanation/>
+		</Properties>
+		<ChildObjects><Resource uuid="9f5f28d5-5efb-4f2c-a912-f4a76e940ef9"><Properties><Name>Amount</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Số tiền</v8:content></v8:item></Synonym><Comment/><Type><v8:Type>xs:decimal</v8:Type><v8:NumberQualifiers><v8:Digits>15</v8:Digits><v8:FractionDigits>2</v8:FractionDigits><v8:AllowedSign>Any</v8:AllowedSign></v8:NumberQualifiers></Type><PasswordMode>false</PasswordMode><Format/><EditFormat/><ToolTip/><MarkNegatives>false</MarkNegatives><Mask/><MultiLine>false</MultiLine><ExtendedEdit>false</ExtendedEdit><MinValue xsi:nil="true"/><MaxValue xsi:nil="true"/><FillChecking>DontCheck</FillChecking><ChoiceFoldersAndItems>Items</ChoiceFoldersAndItems><ChoiceParameterLinks/><ChoiceParameters/><QuickChoice>Auto</QuickChoice><CreateOnInput>Auto</CreateOnInput><ChoiceForm/><LinkByType/><ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput><FullTextSearch>Use</FullTextSearch></Properties></Resource><Dimension uuid="098d3a30-102b-44ac-86f7-c2fd6a175755"><Properties><Name>Customer</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Khách hàng</v8:content></v8:item></Synonym><Comment/><Type><v8:Type>cfg:CatalogRef.Customers</v8:Type></Type><PasswordMode>false</PasswordMode><Format/><EditFormat/><ToolTip/><MarkNegatives>false</MarkNegatives><Mask/><MultiLine>false</MultiLine><ExtendedEdit>false</ExtendedEdit><MinValue xsi:nil="true"/><MaxValue xsi:nil="true"/><FillChecking>DontCheck</FillChecking><ChoiceFoldersAndItems>Items</ChoiceFoldersAndItems><ChoiceParameterLinks/><ChoiceParameters/><QuickChoice>Auto</QuickChoice><CreateOnInput>Auto</CreateOnInput><ChoiceForm/><LinkByType/><ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput><DenyIncompleteValues>false</DenyIncompleteValues><Indexing>DontIndex</Indexing><FullTextSearch>Use</FullTextSearch><UseInTotals>true</UseInTotals></Properties></Dimension><Dimension uuid="4b4c9bec-411e-4edb-a0ba-9bb7e4247d01"><Properties><Name>DebtDocument</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Chứng từ công nợ</v8:content></v8:item></Synonym><Comment/><Type><v8:Type>cfg:DocumentRef.InstallationAcceptance</v8:Type></Type><PasswordMode>false</PasswordMode><Format/><EditFormat/><ToolTip/><MarkNegatives>false</MarkNegatives><Mask/><MultiLine>false</MultiLine><ExtendedEdit>false</ExtendedEdit><MinValue xsi:nil="true"/><MaxValue xsi:nil="true"/><FillChecking>DontCheck</FillChecking><ChoiceFoldersAndItems>Items</ChoiceFoldersAndItems><ChoiceParameterLinks/><ChoiceParameters/><QuickChoice>Auto</QuickChoice><CreateOnInput>Auto</CreateOnInput><ChoiceForm/><LinkByType/><ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput><DenyIncompleteValues>false</DenyIncompleteValues><Indexing>DontIndex</Indexing><FullTextSearch>Use</FullTextSearch><UseInTotals>true</UseInTotals></Properties></Dimension></ChildObjects>
+	</AccumulationRegister>
+</MetaDataObject>

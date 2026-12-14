@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<MetaDataObject xmlns="http://v8.1c.ru/8.3/MDClasses" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:cmi="http://v8.1c.ru/8.2/managed-application/cmi" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xen="http://v8.1c.ru/8.3/xcf/enums" xmlns:xpr="http://v8.1c.ru/8.3/xcf/predef" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.20">
+	<AccumulationRegister uuid="db6fff6b-8858-44a9-aaed-0b2efaad6c0b">
+		<InternalInfo>
+			<xr:GeneratedType name="AccumulationRegisterRecord.Sales" category="Record">
+				<xr:TypeId>d68142d4-4b5c-4927-83a7-8d17151515a0</xr:TypeId>
+				<xr:ValueId>ff6fa038-a9af-4f81-beb1-2142eca39e49</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="AccumulationRegisterManager.Sales" category="Manager">
+				<xr:TypeId>9ab16819-7884-4237-8a3d-fced1b078484</xr:TypeId>
+				<xr:ValueId>eb6864a2-2bf2-4080-b3d5-82413fb3d315</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="AccumulationRegisterSelection.Sales" category="Selection">
+				<xr:TypeId>c81befba-32f5-4ec1-a60c-a65c1266edef</xr:TypeId>
+				<xr:ValueId>61577e97-e880-4137-8b3a-bc754ea98e03</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="AccumulationRegisterList.Sales" category="List">
+				<xr:TypeId>acadee5c-7c05-4065-ab4d-2b6f7f436d85</xr:TypeId>
+				<xr:ValueId>14572c1d-5b5d-43ad-ab0d-15bdb291a9ce</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="AccumulationRegisterRecordSet.Sales" category="RecordSet">
+				<xr:TypeId>dcd89677-db80-43e9-80b0-05dff6383d63</xr:TypeId>
+				<xr:ValueId>f914325d-4d4a-447a-a9b9-9236e51778f7</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="AccumulationRegisterRecordKey.Sales" category="RecordKey">
+				<xr:TypeId>de294482-e8a8-4396-89c7-506f35c04efc</xr:TypeId>
+				<xr:ValueId>9780a976-99d8-4e20-831b-1c0224176a8e</xr:ValueId>
+			</xr:GeneratedType>
+		</InternalInfo>
+		<Properties>
+			<Name>Sales</Name>
+			<Synonym>
+				<v8:item>
+					<v8:lang>vi</v8:lang>
+					<v8:content>Doanh số</v8:content>
+				</v8:item>
+			</Synonym>
+			<Comment/>
+			<UseStandardCommands>true</UseStandardCommands>
+			<DefaultListForm/>
+			<AuxiliaryListForm/>
+			<RegisterType>Turnovers</RegisterType>
+			<IncludeHelpInContents>false</IncludeHelpInContents>
+			<DataLockControlMode>Managed</DataLockControlMode>
+			<FullTextSearch>DontUse</FullTextSearch>
+			<EnableTotalsSplitting>false</EnableTotalsSplitting>
+			<ListPresentation/>
+			<ExtendedListPresentation/>
+			<Explanation/>
+		</Properties>
+		<ChildObjects><Resource uuid="19085bc5-236e-484d-af15-90368270bc33"><Properties><Name>Quantity</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Số lượng</v8:content></v8:item></Synonym><Comment/><Type><v8:Type>xs:decimal</v8:Type><v8:NumberQualifiers><v8:Digits>15</v8:Digits><v8:FractionDigits>3</v8:FractionDigits><v8:AllowedSign>Any</v8:AllowedSign></v8:NumberQualifiers></Type><PasswordMode>false</PasswordMode><Format/><EditFormat/><ToolTip/><MarkNegatives>false</MarkNegatives><Mask/><MultiLine>false</MultiLine><ExtendedEdit>false</ExtendedEdit><MinValue xsi:nil="true"/><MaxValue xsi:nil="true"/><FillChecking>DontCheck</FillChecking><ChoiceFoldersAndItems>Items</ChoiceFoldersAndItems><ChoiceParameterLinks/><ChoiceParameters/><QuickChoice>Auto</QuickChoice><CreateOnInput>Auto</CreateOnInput><ChoiceForm/><LinkByType/><ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput><FullTextSearch>Use</FullTextSearch></Properties></Resource><Resource uuid="dfc8b782-ebaf-4a2d-902b-d553afbf9a12"><Properties><Name>Amount</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Doanh thu</v8:content></v8:item></Synonym><Comment/><Type><v8:Type>xs:decimal</v8:Type><v8:NumberQualifiers><v8:Digits>15</v8:Digits><v8:FractionDigits>2</v8:FractionDigits><v8:AllowedSign>Any</v8:AllowedSign></v8:NumberQualifiers></Type><PasswordMode>false</PasswordMode><Format/><EditFormat/><ToolTip/><MarkNegatives>false</MarkNegatives><Mask/><MultiLine>false</MultiLine><ExtendedEdit>false</ExtendedEdit><MinValue xsi:nil="true"/><MaxValue xsi:nil="true"/><FillChecking>DontCheck</FillChecking><ChoiceFoldersAndItems>Items</ChoiceFoldersAndItems><ChoiceParameterLinks/><ChoiceParameters/><QuickChoice>Auto</QuickChoice><CreateOnInput>Auto</CreateOnInput><ChoiceForm/><LinkByType/><ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput><FullTextSearch>Use</FullTextSearch></Properties></Resource><Dimension uuid="85541140-e087-4585-b2c6-5b1cd6e5faa1"><Properties><Name>RevenueStream</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Mảng doanh thu</v8:content></v8:item></Synonym><Comment/><Type><v8:Type>cfg:EnumRef.RevenueStreams</v8:Type></Type><PasswordMode>false</PasswordMode><Format/><EditFormat/><ToolTip/><MarkNegatives>false</MarkNegatives><Mask/><MultiLine>false</MultiLine><ExtendedEdit>false</ExtendedEdit><MinValue xsi:nil="true"/><MaxValue xsi:nil="true"/><FillChecking>DontCheck</FillChecking><ChoiceFoldersAndItems>Items</ChoiceFoldersAndItems><ChoiceParameterLinks/><ChoiceParameters/><QuickChoice>Auto</QuickChoice><CreateOnInput>Auto</CreateOnInput><ChoiceForm/><LinkByType/><ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput><DenyIncompleteValues>false</DenyIncompleteValues><Indexing>DontIndex</Indexing><FullTextSearch>Use</FullTextSearch><UseInTotals>true</UseInTotals></Properties></Dimension><Dimension uuid="e6643ffd-ffe2-48e8-8f6c-041c8d828967"><Properties><Name>Customer</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Khách hàng</v8:content></v8:item></Synonym><Comment/><Type><v8:Type>cfg:CatalogRef.Customers</v8:Type></Type><PasswordMode>false</PasswordMode><Format/><EditFormat/><ToolTip/><MarkNegatives>false</MarkNegatives><Mask/><MultiLine>false</MultiLine><ExtendedEdit>false</ExtendedEdit><MinValue xsi:nil="true"/><MaxValue xsi:nil="true"/><FillChecking>DontCheck</FillChecking><ChoiceFoldersAndItems>Items</ChoiceFoldersAndItems><ChoiceParameterLinks/><ChoiceParameters/><QuickChoice>Auto</QuickChoice><CreateOnInput>Auto</CreateOnInput><ChoiceForm/><LinkByType/><ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput><DenyIncompleteValues>false</DenyIncompleteValues><Indexing>DontIndex</Indexing><FullTextSearch>Use</FullTextSearch><UseInTotals>true</UseInTotals></Properties></Dimension><Dimension uuid="8fe302e0-19e8-4433-a65e-63f9336f81af"><Properties><Name>Item</Name><Synonym><v8:item><v8:lang>vi</v8:lang><v8:content>Mặt hàng</v8:content></v8:item></Synonym><Comment/><Type><v8:Type>cfg:CatalogRef.Items</v8:Type></Type><PasswordMode>false</PasswordMode><Format/><EditFormat/><ToolTip/><MarkNegatives>false</MarkNegatives><Mask/><MultiLine>false</MultiLine><ExtendedEdit>false</ExtendedEdit><MinValue xsi:nil="true"/><MaxValue xsi:nil="true"/><FillChecking>DontCheck</FillChecking><ChoiceFoldersAndItems>Items</ChoiceFoldersAndItems><ChoiceParameterLinks/><ChoiceParameters/><QuickChoice>Auto</QuickChoice><CreateOnInput>Auto</CreateOnInput><ChoiceForm/><LinkByType/><ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput><DenyIncompleteValues>false</DenyIncompleteValues><Indexing>DontIndex</Indexing><FullTextSearch>Use</FullTextSearch><UseInTotals>true</UseInTotals></Properties></Dimension></ChildObjects>
+	</AccumulationRegister>
+</MetaDataObject>

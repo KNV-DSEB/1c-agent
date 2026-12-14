@@ -250,6 +250,7 @@
 			<Subsystem>Management</Subsystem>
 			<Subsystem>Accounting</Subsystem>
 			<Subsystem>SalesArea</Subsystem>
+			<Subsystem>Technical</Subsystem>
 			<Role>FullRights</Role>
 			<Role>Warehouse</Role>
 			<Role>Accountant</Role>
@@ -270,16 +271,23 @@
 			<Catalog>CustomerSegments</Catalog>
 			<Catalog>ServiceAreas</Catalog>
 			<Catalog>Customers</Catalog>
+			<Catalog>InstalledEquipment</Catalog>
 			<Document>GoodsReceipt</Document>
 			<Document>Quotation</Document>
 			<Document>SalesOrder</Document>
+			<Document>GoodsIssue</Document>
+			<Document>InstallationAcceptance</Document>
 			<Enum>ItemTypes</Enum>
 			<Enum>CustomerTypes</Enum>
 			<Enum>QuotationStatuses</Enum>
+			<Enum>RevenueStreams</Enum>
 			<Report>StockAndFilterDemand</Report>
 			<DataProcessor>SystemSettings</DataProcessor>
 			<InformationRegister>ItemPrices</InformationRegister>
+			<InformationRegister>FilterReplacements</InformationRegister>
 			<AccumulationRegister>Stock</AccumulationRegister>
+			<AccumulationRegister>CustomerSettlements</AccumulationRegister>
+			<AccumulationRegister>Sales</AccumulationRegister>
 		</ChildObjects>
 	</Configuration>
 </MetaDataObject>

@@ -44,4 +44,25 @@ Procedure CheckStock(Boundary, ItemsArray, Cancel) Export
 	
 EndProcedure
 
+// Đã có chứng từ khác cùng loại, cùng chứng từ gốc, đã ghi sổ hay chưa
+Function OtherPostedExists(DocumentName, BasisField, Basis, Ref) Export
+	
+	Query = New Query;
+	Query.Text = StrTemplate(
+	"SELECT TOP 1
+	|	D.Ref AS Ref
+	|FROM
+	|	Document.%1 AS D
+	|WHERE
+	|	D.%2 = &Basis
+	|	AND D.Posted
+	|	AND D.Ref <> &Ref", DocumentName, BasisField);
+	Query.SetParameter("Basis", Basis);
+	Query.SetParameter("Ref", Ref);
+	Return Not Query.Execute().IsEmpty();
+	
+EndFunction
+
+// TODO(QT5): HasPostedReceipts(DebtDocument) khi có CashReceipt
+
 #EndRegion

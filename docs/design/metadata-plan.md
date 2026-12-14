@@ -366,6 +366,16 @@ Procedure Filling(FillingData, FillingText, StandardProcessing)
 	EndDo;
 EndProcedure
 
+// Ghi sổ từ code không tự kiểm tra điền: chạy lại để chặn phiếu thiếu đơn hàng, dòng hàng
+Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
+	If DataExchange.Load Then
+		Return;
+	EndIf;
+	If WriteMode = DocumentWriteMode.Posting And Not CheckFilling() Then
+		Cancel = True;
+	EndIf;
+EndProcedure
+
 // Ghi giảm tồn, chặn tồn âm, mỗi đơn hàng một phiếu xuất đã ghi sổ
 Procedure Posting(Cancel, PostingMode)
 	If PostingServer.OtherPostedExists("GoodsIssue", "SalesOrder", SalesOrder, Ref) Then
@@ -422,11 +432,18 @@ Procedure Filling(FillingData, FillingText, StandardProcessing)
 	EndDo;
 EndProcedure
 
-// Tổng tiền và hạn thanh toán = ngày nghiệm thu + số ngày được nợ trên đơn hàng
+// Tổng tiền và hạn thanh toán = ngày nghiệm thu + số ngày được nợ trên đơn hàng.
+// Ghi sổ từ code không tự kiểm tra điền nên chạy lại kiểm tra để chặn dòng máy thiếu thẻ thiết bị.
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
+	If DataExchange.Load Then
+		Return;
+	EndIf;
 	Total = Lines.Total("Amount");
 	If ValueIsFilled(GoodsIssue) And ValueIsFilled(GoodsIssue.SalesOrder) Then
 		PaymentDueDate = BegOfDay(Date) + GoodsIssue.SalesOrder.PaymentTermDays * 86400;
+	EndIf;
+	If WriteMode = DocumentWriteMode.Posting And Not CheckFilling() Then
+		Cancel = True;
 	EndIf;
 EndProcedure
 
@@ -454,11 +471,8 @@ Procedure Posting(Cancel, PostingMode)
 		PostingServer.ReportError("Phiếu xuất kho này đã có biên bản nghiệm thu được ghi sổ.", Cancel);
 		Return;
 	EndIf;
-	// ghi sổ lại biên bản đã thu tiền có thể làm công nợ âm
-	If PostingServer.HasPostedReceipts(Ref) Then
-		PostingServer.ReportError("Biên bản đã có phiếu thu. Hủy ghi sổ phiếu thu trước khi sửa.", Cancel);
-		Return;
-	EndIf;
+	// TODO(QT5): HasPostedReceipts khi có CashReceipt: ghi sổ lại biên bản đã thu tiền có thể làm công nợ âm
+	//   (bản đầy đủ: PostingServer.HasPostedReceipts(Ref) thì báo "Biên bản đã có phiếu thu. Hủy ghi sổ phiếu thu trước khi sửa." và Return)
 
 	RegisterRecords.CustomerSettlements.Write = True;
 	Record = RegisterRecords.CustomerSettlements.Add();
@@ -487,7 +501,7 @@ Procedure Posting(Cancel, PostingMode)
 		EndIf;
 		For Each Config In Row.Item.FilterConfig Do
 			Record = RegisterRecords.FilterReplacements.Add();
-			Record.Period = Date; // TODO: kiểm tra trong Syntax Assistant: periodicity RecorderPosition có tự gán Period không
+			Record.Period = Date; // đã kiểm bằng build 8.3.27: gán Period hợp lệ với periodicity RecorderPosition
 			Record.Equipment = Row.Equipment;
 			Record.Filter = Config.Filter;
 			Record.NextDueDate = AddMonth(BegOfDay(Date), Config.CycleMonths);
@@ -495,11 +509,29 @@ Procedure Posting(Cancel, PostingMode)
 	EndDo;
 EndProcedure
 
-// Hủy ghi sổ: chặn khi đã có phiếu thu
-Procedure UndoPosting(Cancel)
-	If PostingServer.HasPostedReceipts(Ref) Then
-		PostingServer.ReportError("Biên bản đã có phiếu thu. Hủy ghi sổ phiếu thu trước.", Cancel);
-	EndIf;
+// TODO(QT5): UndoPosting chặn hủy ghi sổ khi PostingServer.HasPostedReceipts(Ref), khi có CashReceipt
+
+#EndRegion
+
+#Region Public
+
+// Mỗi dòng máy có serial mà chưa có thẻ: tạo thẻ thuộc khách, gán vào dòng (form và dữ liệu mẫu cùng dùng)
+Procedure CreateEquipmentCards() Export
+	For Each Row In Lines Do
+		If Row.Item.ItemType <> Enums.ItemTypes.Equipment
+			Or ValueIsFilled(Row.Equipment) Or IsBlankString(Row.SerialNumber) Then
+			Continue;
+		EndIf;
+		Card = Catalogs.InstalledEquipment.CreateItem();
+		Card.Owner = Customer;
+		Card.Description = StrTemplate("%1 – %2", Row.Item, Row.SerialNumber);
+		Card.Model = Row.Item;
+		Card.SerialNumber = Row.SerialNumber;
+		Card.InstallAddress = Customer.Address;
+		Card.AcceptanceDate = BegOfDay(Date);
+		Card.Write();
+		Row.Equipment = Card.Ref;
+	EndDo;
 EndProcedure
 
 #EndRegion
@@ -522,24 +554,12 @@ EndProcedure
 
 #Region Private
 
-// Mỗi dòng máy có serial mà chưa có thẻ: tạo thẻ thuộc khách, gán vào dòng
+// Mỗi dòng máy có serial mà chưa có thẻ: tạo thẻ thuộc khách, gán vào dòng (logic ở module đối tượng)
 &AtServer
 Procedure CreateEquipmentCardsAtServer()
-	For Each Row In Object.Lines Do
-		If Row.Item.ItemType <> Enums.ItemTypes.Equipment
-			Or ValueIsFilled(Row.Equipment) Or IsBlankString(Row.SerialNumber) Then
-			Continue;
-		EndIf;
-		Card = Catalogs.InstalledEquipment.CreateItem();
-		Card.Owner = Object.Customer;
-		Card.Description = StrTemplate("%1 – %2", Row.Item, Row.SerialNumber);
-		Card.Model = Row.Item;
-		Card.SerialNumber = Row.SerialNumber;
-		Card.InstallAddress = Object.Customer.Address;
-		Card.AcceptanceDate = Object.Date;
-		Card.Write();
-		Row.Equipment = Card.Ref;
-	EndDo;
+	DocumentObject = FormAttributeToValue("Object");
+	DocumentObject.CreateEquipmentCards();
+	ValueToFormAttribute(DocumentObject, "Object");
 	Modified = True;
 EndProcedure
 
@@ -996,7 +1016,7 @@ EndFunction
 - Báo giá đã bị Từ chối: nhân viên sửa và ghi lại thì báo giá về Nháp/Chờ duyệt, tức là được nộp lại (chủ đích, đội
   có thể đổi thành khóa báo giá đã từ chối).
 
-- `Record.Period` của `FilterReplacements` với periodicity RecorderPosition (TODO trong code).
+- `Record.Period` của `FilterReplacements` với periodicity RecorderPosition: đã kiểm bằng build 8.3.27, gán `Period = Date` hợp lệ, lát cắt cuối đọc đúng (kiểm tự động `FR_Hai_GAC_20Dec`).
 - `Filling` có được gọi khi tạo mới tương tác không có chứng từ gốc (để tự điền `Responsible`); nếu không, chuyển phần
   điền `Responsible` sang `OnCreateAtServer` của form.
 - `RegisterRecords.Stock.Clear()` + `Write()` trong `UndoPosting` xóa đúng bản ghi của chứng từ trước khi kiểm tồn.

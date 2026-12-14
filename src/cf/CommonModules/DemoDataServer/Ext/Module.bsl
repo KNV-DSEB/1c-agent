@@ -166,6 +166,40 @@ Function QuotationRef(CustomerDescription) Export
 	
 EndFunction
 
+// Phiếu xuất kho mới nhất của khách hàng theo tên; ref rỗng nếu chưa có.
+Function GoodsIssueRef(CustomerDescription) Export
+	
+	Return LastDocumentRef("GoodsIssue", CustomerDescription);
+	
+EndFunction
+
+// Biên bản nghiệm thu mới nhất của khách hàng theo tên; ref rỗng nếu chưa có.
+Function AcceptanceRef(CustomerDescription) Export
+	
+	Return LastDocumentRef("InstallationAcceptance", CustomerDescription);
+	
+EndFunction
+
+// Thẻ thiết bị theo số serial; ref rỗng nếu chưa có.
+Function EquipmentRef(Serial) Export
+	
+	Query = New Query;
+	Query.Text =
+	"SELECT TOP 1
+	|	Equipment.Ref AS Ref
+	|FROM
+	|	Catalog.InstalledEquipment AS Equipment
+	|WHERE
+	|	Equipment.SerialNumber = &Serial";
+	Query.SetParameter("Serial", Serial);
+	Selection = Query.Execute().Select();
+	If Selection.Next() Then
+		Return Selection.Ref;
+	EndIf;
+	Return Catalogs.InstalledEquipment.EmptyRef();
+	
+EndFunction
+
 #EndRegion
 
 #Region Private
@@ -407,6 +441,7 @@ Procedure FillDocuments()
 	
 	FillGoodsReceipts();
 	FillQuotationsAndOrders();
+	FillIssuesAndAcceptances();
 	
 EndProcedure
 
@@ -487,6 +522,42 @@ Procedure FillQuotationsAndOrders()
 		Order.ContractNo = Parts[4];
 		Order.PlannedInstallDate = DateFromText(Parts[5], 0, 0);
 		Order.Write();
+	EndDo;
+	
+EndProcedure
+
+// Phiếu xuất kho 08:30 và biên bản nghiệm thu 10:00 cho từng đơn hàng (seed-plan "Bán hàng – lắp đặt"), ghi sổ theo thứ tự ngày.
+// Khách | Ngày xuất kho | Kỹ thuật viên | Ngày nghiệm thu. Serial thiết bị HP-2026-0001... theo thứ tự ngày nghiệm thu.
+Procedure FillIssuesAndAcceptances()
+	
+	Rows = New Array;
+	Rows.Add("Anh Nguyễn Văn Hải|2026-06-19|Đỗ Văn Nam|2026-06-20");
+	Rows.Add("Trường Tiểu học Hoa Sen|2026-07-14|Hoàng Văn Tùng|2026-07-15");
+	Rows.Add("Chị Trần Thị Hoa|2026-08-27|Đỗ Văn Nam|2026-08-28");
+	Rows.Add("Phòng khám Đa khoa An Tâm|2026-09-19|Hoàng Văn Tùng|2026-09-20");
+	Rows.Add("Anh Lê Quang Vinh|2026-09-24|Đỗ Văn Nam|2026-09-25");
+	Rows.Add("Nhà hàng Hải sản Biển Xanh|2026-11-24|Hoàng Văn Tùng|2026-11-25");
+	
+	SerialNumber = 0;
+	For Each RowText In Rows Do
+		Parts = StrSplit(RowText, "|", True);
+		Issue = Documents.GoodsIssue.CreateDocument();
+		Issue.Fill(OrderRef(Parts[0]));
+		Issue.Date = DateFromText(Parts[1], 8, 30);
+		Issue.Technician = EmployeeRef(Parts[2]);
+		Issue.Write(DocumentWriteMode.Posting);
+		
+		Acceptance = Documents.InstallationAcceptance.CreateDocument();
+		Acceptance.Fill(Issue.Ref);
+		Acceptance.Date = DateFromText(Parts[3], 10, 0);
+		For Each Row In Acceptance.Lines Do
+			If Row.Item.ItemType = Enums.ItemTypes.Equipment Then
+				SerialNumber = SerialNumber + 1;
+				Row.SerialNumber = "HP-2026-" + Right("000" + Format(SerialNumber, "NG=0"), 4);
+			EndIf;
+		EndDo;
+		Acceptance.CreateEquipmentCards();
+		Acceptance.Write(DocumentWriteMode.Posting);
 	EndDo;
 	
 EndProcedure
