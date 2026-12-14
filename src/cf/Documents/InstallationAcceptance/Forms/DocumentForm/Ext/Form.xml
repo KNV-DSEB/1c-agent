@@ -22,6 +22,7 @@
 		</InputField>
 		<InputField name="Customer" id="10">
 			<DataPath>Object.Customer</DataPath>
+			<ReadOnly>true</ReadOnly>
 			<ContextMenu name="CustomerContextMenu" id="11"/>
 			<ExtendedTooltip name="CustomerExtendedTooltip" id="12"/>
 		</InputField>
@@ -49,6 +50,7 @@
 		</Button>
 		<Table name="Lines" id="24">
 			<DataPath>Object.Lines</DataPath>
+			<ChangeRowSet>false</ChangeRowSet>
 			<RowFilter xsi:nil="true"/>
 			<ContextMenu name="LinesContextMenu" id="25"/>
 			<AutoCommandBar name="LinesCommandBar" id="26"/>
@@ -80,11 +82,13 @@
 			<ChildItems>
 				<InputField name="LinesItem" id="37">
 					<DataPath>Object.Lines.Item</DataPath>
+					<ReadOnly>true</ReadOnly>
 					<ContextMenu name="LinesItemContextMenu" id="38"/>
 					<ExtendedTooltip name="LinesItemExtendedTooltip" id="39"/>
 				</InputField>
 				<InputField name="LinesQuantity" id="40">
 					<DataPath>Object.Lines.Quantity</DataPath>
+					<ReadOnly>true</ReadOnly>
 					<ContextMenu name="LinesQuantityContextMenu" id="41"/>
 					<ExtendedTooltip name="LinesQuantityExtendedTooltip" id="42"/>
 				</InputField>

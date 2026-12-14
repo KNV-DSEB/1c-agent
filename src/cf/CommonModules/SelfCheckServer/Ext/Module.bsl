@@ -189,6 +189,42 @@ Procedure RunChecks(Text) Export
 		AccessRight("Use", Metadata.Reports.DebtAgingAndTopCustomers, Metadata.Roles.Director)
 		And AccessRight("View", Metadata.Reports.DebtAgingAndTopCustomers, Metadata.Roles.Director)
 		And AccessRight("View", Metadata.Subsystems.Accounting, Metadata.Roles.Director));
+	
+	// Sửa theo duyệt tổng thể: số lượng/chiết khấu sai, lõi lặp, chuỗi xuất kho - nghiệm thu, ép khách hàng, tồn hiện tại
+	NegativeIssue = Documents.GoodsIssue.CreateDocument();
+	NegativeIssue.Fill(DemoDataServer.OrderRef("Anh Nguyễn Văn Hải"));
+	NegativeIssue.Date = Date(2026, 12, 14, 12, 0, 0);
+	NegativeIssue.Goods[0].Quantity = -1;
+	AddCheck(Text, "GI_NegativeQty", WriteFailsWith(NegativeIssue, DocumentWriteMode.Posting, "số lượng phải lớn hơn 0"));
+	AddCheck(Text, "MO_NegativeQty", WriteFailsWith(
+		DemoDataServer.NewMaintenance("HP-2026-0003", Date(2026, 12, 14, 11, 0, 0), "Completed", "Lõi PP 5 micron:-1"),
+		DocumentWriteMode.Posting, "số lượng phải lớn hơn 0"));
+	AddCheck(Text, "MO_DuplicateFilter", WriteFailsWith(
+		DemoDataServer.NewMaintenance("HP-2026-0001", Date(2026, 12, 14, 11, 0, 0), "Completed", "Lõi PP 5 micron;Lõi PP 5 micron"),
+		DocumentWriteMode.Posting, "bị lặp"));
+	AddCheck(Text, "Quote_DiscountOver100", WriteFailsWith(
+		DemoDataServer.NewQuotation("Chị Phạm Thu Hằng", Date(2026, 12, 14, 9, 0, 0), "Máy lọc RO 9 lõi gia đình:1:150"),
+		Undefined, "chiết khấu phải từ 0 đến 100"));
+	
+	HaiIssue = DemoDataServer.GoodsIssueRef("Anh Nguyễn Văn Hải");
+	AddCheck(Text, "IA_FromUnpostedGI", AcceptanceFromUnpostedIssueRejected());
+	AddCheck(Text, "GI_UndoWithAcceptance",
+		PostingChangeBlocked(HaiIssue, DocumentWriteMode.UndoPosting, "Phiếu xuất kho đã có biên bản nghiệm thu"));
+	AddCheck(Text, "GI_RepostWithAcceptance",
+		PostingChangeBlocked(HaiIssue, DocumentWriteMode.Posting, "Phiếu xuất kho đã có biên bản nghiệm thu"));
+	
+	ForcedAcceptance = Documents.InstallationAcceptance.CreateDocument();
+	ForcedAcceptance.Fill(HaiIssue);
+	ForcedAcceptance.Date = Date(2026, 12, 14, 13, 0, 0);
+	AddCheck(Text, "IA_CustomerForced", CustomerForcedFromBasis(ForcedAcceptance, HaiIssue.Customer));
+	ForcedIssue = Documents.GoodsIssue.CreateDocument();
+	ForcedIssue.Fill(DemoDataServer.OrderRef("Anh Nguyễn Văn Hải"));
+	ForcedIssue.Date = Date(2026, 12, 14, 12, 0, 0);
+	AddCheck(Text, "GI_CustomerForced", CustomerForcedFromBasis(ForcedIssue, HaiIssue.SalesOrder.Customer));
+	ForcedOrder = DemoDataServer.NewMaintenance("HP-2026-0003", Date(2026, 12, 14, 11, 0, 0), "Planned", "Lõi PP 5 micron");
+	AddCheck(Text, "MO_CustomerForced", CustomerForcedFromBasis(ForcedOrder, ForcedOrder.Equipment.Owner));
+	
+	AddCheck(Text, "GI_BackdatedOverStock", BackdatedIssueOverStockRejected());
 
 EndProcedure
 
@@ -739,6 +775,71 @@ Function HaiFilterPeriodsEqualDocDate()
 		EndIf;
 	EndDo;
 	Return True;
+	
+EndFunction
+
+// Biên bản tạo dựa trên phiếu xuất chưa ghi sổ (serial và thẻ thiết bị đầy đủ) bị chặn khi ghi sổ. Mọi chứng từ tạm nằm trong giao dịch bị hủy.
+Function AcceptanceFromUnpostedIssueRejected()
+	
+	Passed = False;
+	BeginTransaction();
+	Try
+		Issue = Documents.GoodsIssue.CreateDocument();
+		Issue.Fill(TransientOrder("Chị Phạm Thu Hằng", "Máy lọc RO 9 lõi gia đình:1:0"));
+		Issue.Date = Date(2026, 12, 14, 12, 0, 0);
+		Issue.Write();
+		Acceptance = Documents.InstallationAcceptance.CreateDocument();
+		Acceptance.Fill(Issue.Ref);
+		Acceptance.Date = Date(2026, 12, 14, 13, 0, 0);
+		Acceptance.Lines[0].SerialNumber = "KT-CHECK-0001";
+		Acceptance.CreateEquipmentCards();
+		Passed = WriteFailsWith(Acceptance, DocumentWriteMode.Posting, "Phiếu xuất kho chưa được ghi sổ");
+	Except
+		Passed = False;
+	EndTry;
+	If TransactionActive() Then
+		RollbackTransaction();
+	EndIf;
+	Return Passed;
+	
+EndFunction
+
+// Gán khách khác rồi ghi: sau ghi, khách phải bằng khách của chứng từ gốc (Expected). Giao dịch luôn hủy.
+Function CustomerForcedFromBasis(Doc, Expected)
+	
+	Passed = False;
+	BeginTransaction();
+	Try
+		Doc.Customer = DemoDataServer.CustomerRef("Chị Phạm Thu Hằng");
+		Doc.Write();
+		Passed = ValueIsFilled(Expected) And Doc.Customer = Expected And Expected <> DemoDataServer.CustomerRef("Chị Phạm Thu Hằng");
+	Except
+		Passed = False;
+	EndTry;
+	If TransactionActive() Then
+		RollbackTransaction();
+	EndIf;
+	Return Passed;
+	
+EndFunction
+
+// Phiếu xuất lùi ngày 10/06/2026 (tồn tại mốc còn 2 máy 50 L/h, về sau về 0) bị chặn vì tồn hiện tại âm. Giao dịch luôn hủy.
+Function BackdatedIssueOverStockRejected()
+	
+	Passed = False;
+	BeginTransaction();
+	Try
+		Issue = Documents.GoodsIssue.CreateDocument();
+		Issue.Fill(TransientOrder("Chị Phạm Thu Hằng", "Máy lọc RO bán công nghiệp 50 L/h:1:0"));
+		Issue.Date = Date(2026, 6, 10, 12, 0, 0);
+		Passed = WriteFailsWith(Issue, DocumentWriteMode.Posting, "Không đủ tồn kho");
+	Except
+		Passed = False;
+	EndTry;
+	If TransactionActive() Then
+		RollbackTransaction();
+	EndIf;
+	Return Passed;
 	
 EndFunction
 

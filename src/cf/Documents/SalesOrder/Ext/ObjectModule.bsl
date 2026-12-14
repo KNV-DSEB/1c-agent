@@ -32,7 +32,7 @@ Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 		Lines.Load(Quotation.Lines.Unload());
 		Total = Quotation.Total;
 	EndIf;
-	If Not CheckFilling() Then
+	If Not DeletionMark And Not CheckFilling() Then
 		Cancel = True;
 	EndIf;
 

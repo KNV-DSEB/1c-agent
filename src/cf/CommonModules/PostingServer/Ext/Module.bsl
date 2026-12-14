@@ -80,4 +80,21 @@ Function HasPostedReceipts(DebtDocument) Export
 	
 EndFunction
 
+// Phiếu xuất kho đã có biên bản nghiệm thu đã ghi sổ hay chưa
+Function HasPostedAcceptance(GoodsIssue) Export
+	
+	Query = New Query;
+	Query.Text =
+	"SELECT TOP 1
+	|	IA.Ref AS Ref
+	|FROM
+	|	Document.InstallationAcceptance AS IA
+	|WHERE
+	|	IA.GoodsIssue = &GoodsIssue
+	|	AND IA.Posted";
+	Query.SetParameter("GoodsIssue", GoodsIssue);
+	Return Not Query.Execute().IsEmpty();
+	
+EndFunction
+
 #EndRegion

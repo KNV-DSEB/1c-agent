@@ -40,8 +40,8 @@ Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 	If DataExchange.Load Then
 		Return;
 	EndIf;
-	If Not ValueIsFilled(Customer) And ValueIsFilled(Equipment) Then
-		Customer = Equipment.Owner; // phiếu lập tay không chọn khách thì lấy chủ thiết bị, tránh ghi nợ cho khách rỗng
+	If ValueIsFilled(Equipment) Then
+		Customer = Equipment.Owner; // khách luôn là chủ thiết bị, tránh ghi nợ nhầm khách
 	EndIf;
 	PriceDate = ?(ValueIsFilled(Date), Date, CurrentSessionDate());
 	For Each Row In Lines Do
@@ -60,9 +60,21 @@ Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 
 EndProcedure
 
-// Lõi phải thuộc cấu hình của model; ngày không trước ngày nghiệm thu
+// Số lượng > 0, lõi không lặp; lõi phải thuộc cấu hình của model; ngày không trước ngày nghiệm thu
 Procedure FillCheckProcessing(Cancel, CheckedAttributes)
 
+	SeenFilters = New Map;
+	For Each Row In Lines Do
+		If Row.Quantity <= 0 Then
+			PostingServer.ReportError(StrTemplate("Dòng %1: số lượng phải lớn hơn 0.", Row.LineNumber), Cancel);
+		EndIf;
+		If Row.Item.ItemType = Enums.ItemTypes.Filter Then
+			If SeenFilters.Get(Row.Item) <> Undefined Then
+				PostingServer.ReportError(StrTemplate("Dòng %1: lõi %2 bị lặp.", Row.LineNumber, Row.Item), Cancel);
+			EndIf;
+			SeenFilters.Insert(Row.Item, True);
+		EndIf;
+	EndDo;
 	If Not ValueIsFilled(Equipment) Then
 		Return; // kiểm tra điền chuẩn của Equipment báo lỗi
 	EndIf;
@@ -122,7 +134,7 @@ Procedure Posting(Cancel, PostingMode)
 		Config = ConfigTable.Find(Row.Item, "Filter");
 		If Row.Item.ItemType = Enums.ItemTypes.Filter And Config <> Undefined Then
 			Record = RegisterRecords.FilterReplacements.Add();
-			Record.Period = Date; // bắt buộc: nền tảng 8.3.27 không tự điền Period khi ghi từ RegisterRecords ("Period cannot be empty")
+			Record.Period = Date; // bắt buộc: Period không tự điền khi ghi từ RegisterRecords (lỗi "Period cannot be empty")
 			Record.Equipment = Equipment;
 			Record.Filter = Row.Item;
 			Record.NextDueDate = AddMonth(BegOfDay(Date), Config.CycleMonths);
@@ -138,6 +150,10 @@ Procedure Posting(Cancel, PostingMode)
 
 	RegisterRecords.Write();
 	PostingServer.CheckStock(New Boundary(PointInTime(), BoundaryType.Including), ItemsArray, Cancel);
+	// phiếu lùi ngày: tồn tại mốc còn đủ nhưng các phiếu xuất sau đó làm tồn hiện tại âm
+	If Not Cancel Then
+		PostingServer.CheckStock(Undefined, ItemsArray, Cancel);
+	EndIf;
 
 EndProcedure
 

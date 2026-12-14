@@ -235,6 +235,21 @@ Function HasPostedReceipts(DebtDocument) Export
 	Return Not Query.Execute().IsEmpty();
 EndFunction
 
+// Phiếu xuất kho đã có biên bản nghiệm thu đã ghi sổ hay chưa
+Function HasPostedAcceptance(GoodsIssue) Export
+	Query = New Query;
+	Query.Text =
+	"SELECT TOP 1
+	|	IA.Ref AS Ref
+	|FROM
+	|	Document.InstallationAcceptance AS IA
+	|WHERE
+	|	IA.GoodsIssue = &GoodsIssue
+	|	AND IA.Posted";
+	Query.SetParameter("GoodsIssue", GoodsIssue);
+	Return Not Query.Execute().IsEmpty();
+EndFunction
+
 #EndRegion
 ```
 
@@ -348,6 +363,8 @@ EndProcedure
 
 ### GoodsIssue — Object module
 
+Trên form, `Customer` chỉ đọc (luôn lấy từ đơn hàng). Hủy ghi sổ và ghi sổ lại bị chặn khi đã có biên bản nghiệm thu đã ghi sổ.
+
 ```bsl
 #Region EventHandlers
 
@@ -367,20 +384,38 @@ Procedure Filling(FillingData, FillingText, StandardProcessing)
 	EndDo;
 EndProcedure
 
+// Số lượng mỗi dòng phải lớn hơn 0
+Procedure FillCheckProcessing(Cancel, CheckedAttributes)
+	For Each Row In Goods Do
+		If Row.Quantity <= 0 Then
+			PostingServer.ReportError(StrTemplate("Dòng %1: số lượng phải lớn hơn 0.", Row.LineNumber), Cancel);
+		EndIf;
+	EndDo;
+EndProcedure
+
+// Khách luôn lấy theo đơn hàng.
 // Ghi sổ từ code không tự kiểm tra điền: chạy lại để chặn phiếu thiếu đơn hàng, dòng hàng
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 	If DataExchange.Load Then
 		Return;
+	EndIf;
+	If ValueIsFilled(SalesOrder) Then
+		Customer = SalesOrder.Customer;
 	EndIf;
 	If WriteMode = DocumentWriteMode.Posting And Not CheckFilling() Then
 		Cancel = True;
 	EndIf;
 EndProcedure
 
-// Ghi giảm tồn, chặn tồn âm, mỗi đơn hàng một phiếu xuất đã ghi sổ
+// Ghi giảm tồn, chặn tồn âm (tại mốc và hiện tại), mỗi đơn hàng một phiếu xuất đã ghi sổ
 Procedure Posting(Cancel, PostingMode)
 	If PostingServer.OtherPostedExists("GoodsIssue", "SalesOrder", SalesOrder, Ref) Then
 		PostingServer.ReportError("Đơn hàng này đã có phiếu xuất kho được ghi sổ.", Cancel);
+		Return;
+	EndIf;
+	// ghi sổ lại phiếu đã có biên bản nghiệm thu làm lệch doanh thu và công nợ đã ghi
+	If PostingServer.HasPostedAcceptance(Ref) Then
+		PostingServer.ReportError("Phiếu xuất kho đã có biên bản nghiệm thu. Hủy ghi sổ biên bản trước.", Cancel);
 		Return;
 	EndIf;
 
@@ -398,12 +433,25 @@ Procedure Posting(Cancel, PostingMode)
 	RegisterRecords.Write();
 
 	PostingServer.CheckStock(New Boundary(PointInTime(), BoundaryType.Including), ItemsArray, Cancel);
+	// phiếu lùi ngày: tồn tại mốc còn đủ nhưng các phiếu xuất sau đó làm tồn hiện tại âm
+	If Not Cancel Then
+		PostingServer.CheckStock(Undefined, ItemsArray, Cancel);
+	EndIf;
+EndProcedure
+
+// Hủy ghi sổ: chặn khi đã có biên bản nghiệm thu
+Procedure UndoPosting(Cancel)
+	If PostingServer.HasPostedAcceptance(Ref) Then
+		PostingServer.ReportError("Phiếu xuất kho đã có biên bản nghiệm thu. Hủy ghi sổ biên bản trước.", Cancel);
+	EndIf;
 EndProcedure
 
 #EndRegion
 ```
 
 ### InstallationAcceptance — Object module
+
+Trên form, `Customer` và cột `Item`, `Quantity` của `Lines` chỉ đọc (chỉ sửa được `SerialNumber`), bảng `Lines` không thêm/xóa dòng (`ChangeRowSet = false`). Chỉ lập biên bản từ phiếu xuất đã ghi sổ.
 
 ```bsl
 #Region EventHandlers
@@ -435,13 +483,16 @@ Procedure Filling(FillingData, FillingText, StandardProcessing)
 	EndDo;
 EndProcedure
 
-// Tổng tiền và hạn thanh toán = ngày nghiệm thu + số ngày được nợ trên đơn hàng.
+// Khách luôn lấy theo phiếu xuất. Tổng tiền và hạn thanh toán = ngày nghiệm thu + số ngày được nợ trên đơn hàng.
 // Ghi sổ từ code không tự kiểm tra điền nên chạy lại kiểm tra để chặn dòng máy thiếu thẻ thiết bị.
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 	If DataExchange.Load Then
 		Return;
 	EndIf;
 	Total = Lines.Total("Amount");
+	If ValueIsFilled(GoodsIssue) Then
+		Customer = GoodsIssue.Customer;
+	EndIf;
 	If ValueIsFilled(GoodsIssue) And ValueIsFilled(GoodsIssue.SalesOrder) Then
 		PaymentDueDate = BegOfDay(Date) + GoodsIssue.SalesOrder.PaymentTermDays * 86400;
 	EndIf;
@@ -450,8 +501,11 @@ Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 	EndIf;
 EndProcedure
 
-// Ngày không trước phiếu xuất; mỗi dòng máy: số lượng 1 và có thẻ thiết bị
+// Phiếu xuất đã ghi sổ, ngày không trước phiếu xuất; mỗi dòng máy: số lượng 1 và có thẻ thiết bị
 Procedure FillCheckProcessing(Cancel, CheckedAttributes)
+	If ValueIsFilled(GoodsIssue) And Not GoodsIssue.Posted Then
+		PostingServer.ReportError("Phiếu xuất kho chưa được ghi sổ.", Cancel);
+	EndIf;
 	If ValueIsFilled(GoodsIssue) And Date < GoodsIssue.Date Then
 		PostingServer.ReportError("Ngày nghiệm thu không được trước ngày phiếu xuất kho.", Cancel);
 	EndIf;
@@ -507,7 +561,7 @@ Procedure Posting(Cancel, PostingMode)
 		EndIf;
 		For Each Config In Row.Item.FilterConfig Do
 			Record = RegisterRecords.FilterReplacements.Add();
-			Record.Period = Date; // bắt buộc: nền tảng 8.3.27 không tự điền Period khi ghi từ RegisterRecords ("Period cannot be empty")
+			Record.Period = Date; // bắt buộc: Period không tự điền khi ghi từ RegisterRecords (lỗi "Period cannot be empty")
 			Record.Equipment = Row.Equipment;
 			Record.Filter = Config.Filter;
 			Record.NextDueDate = AddMonth(BegOfDay(Date), Config.CycleMonths);
@@ -579,7 +633,9 @@ EndProcedure
 
 ### MaintenanceOrder — Object module
 
-`Equipment` và `Customer` đặt Fill checking = Show error (`Customer` tự lấy từ chủ thiết bị trong `BeforeWrite` nếu để trống).
+Trên form, `Customer` chỉ đọc (luôn lấy từ chủ thiết bị).
+
+`Equipment` và `Customer` đặt Fill checking = Show error (`Customer` luôn lấy từ chủ thiết bị trong `BeforeWrite`).
 
 ```bsl
 #Region EventHandlers
@@ -617,8 +673,8 @@ EndProcedure
 
 // Giá theo bảng giá tại ngày thực hiện (không gõ tay), tổng tiền, hạn thanh toán; chỉ ghi sổ khi Hoàn thành
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
-	If Not ValueIsFilled(Customer) And ValueIsFilled(Equipment) Then
-		Customer = Equipment.Owner; // phiếu lập tay không chọn khách thì lấy chủ thiết bị, tránh ghi nợ cho khách rỗng
+	If ValueIsFilled(Equipment) Then
+		Customer = Equipment.Owner; // khách luôn là chủ thiết bị, tránh ghi nợ nhầm khách
 	EndIf;
 	PriceDate = ?(ValueIsFilled(Date), Date, CurrentSessionDate());
 	For Each Row In Lines Do
@@ -632,8 +688,20 @@ Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 	PaymentDueDate = BegOfDay(Date) + Customer.PaymentTermDays * 86400;
 EndProcedure
 
-// Lõi phải thuộc cấu hình của model; ngày không trước ngày nghiệm thu
+// Số lượng > 0, lõi không lặp; lõi phải thuộc cấu hình của model; ngày không trước ngày nghiệm thu
 Procedure FillCheckProcessing(Cancel, CheckedAttributes)
+	SeenFilters = New Map;
+	For Each Row In Lines Do
+		If Row.Quantity <= 0 Then
+			PostingServer.ReportError(StrTemplate("Dòng %1: số lượng phải lớn hơn 0.", Row.LineNumber), Cancel);
+		EndIf;
+		If Row.Item.ItemType = Enums.ItemTypes.Filter Then
+			If SeenFilters.Get(Row.Item) <> Undefined Then
+				PostingServer.ReportError(StrTemplate("Dòng %1: lõi %2 bị lặp.", Row.LineNumber, Row.Item), Cancel);
+			EndIf;
+			SeenFilters.Insert(Row.Item, True);
+		EndIf;
+	EndDo;
 	If Not ValueIsFilled(Equipment) Then
 		Return; // kiểm tra điền chuẩn của Equipment báo lỗi
 	EndIf;
@@ -691,7 +759,7 @@ Procedure Posting(Cancel, PostingMode)
 		Config = ConfigTable.Find(Row.Item, "Filter");
 		If Row.Item.ItemType = Enums.ItemTypes.Filter And Config <> Undefined Then
 			Record = RegisterRecords.FilterReplacements.Add();
-			Record.Period = Date; // bắt buộc: nền tảng 8.3.27 không tự điền Period khi ghi từ RegisterRecords ("Period cannot be empty")
+			Record.Period = Date; // bắt buộc: Period không tự điền khi ghi từ RegisterRecords (lỗi "Period cannot be empty")
 			Record.Equipment = Equipment;
 			Record.Filter = Row.Item;
 			Record.NextDueDate = AddMonth(BegOfDay(Date), Config.CycleMonths);
@@ -707,6 +775,10 @@ Procedure Posting(Cancel, PostingMode)
 
 	RegisterRecords.Write();
 	PostingServer.CheckStock(New Boundary(PointInTime(), BoundaryType.Including), ItemsArray, Cancel);
+	// phiếu lùi ngày: tồn tại mốc còn đủ nhưng các phiếu xuất sau đó làm tồn hiện tại âm
+	If Not Cancel Then
+		PostingServer.CheckStock(Undefined, ItemsArray, Cancel);
+	EndIf;
 EndProcedure
 
 // Hủy ghi sổ: chặn khi đã có phiếu thu
@@ -847,9 +919,26 @@ Procedure Filling(FillingData, FillingText, StandardProcessing)
 	EndIf;
 EndProcedure
 
-// Tính lại giá theo ngày báo giá; kiểm soát trạng thái duyệt
+// Số lượng > 0, chiết khấu từ 0 đến 100%
+Procedure FillCheckProcessing(Cancel, CheckedAttributes)
+	For Each Row In Lines Do
+		If Row.Quantity <= 0 Then
+			PostingServer.ReportError(StrTemplate("Dòng %1: số lượng phải lớn hơn 0.", Row.LineNumber), Cancel);
+		EndIf;
+		If Row.DiscountPercent < 0 Or Row.DiscountPercent > 100 Then
+			PostingServer.ReportError(StrTemplate("Dòng %1: chiết khấu phải từ 0 đến %2.", Row.LineNumber, "100%"), Cancel);
+		EndIf;
+	EndDo;
+EndProcedure
+
+// Tính lại giá theo ngày báo giá; kiểm soát trạng thái duyệt.
+// Write() từ code không tự chạy FillCheckProcessing nên chạy lại kiểm tra ở đây (trừ báo giá đã đánh dấu xóa).
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 	If DataExchange.Load Then
+		Return;
+	EndIf;
+	If Not DeletionMark And Not CheckFilling() Then
+		Cancel = True;
 		Return;
 	EndIf;
 	PriceDate = ?(ValueIsFilled(Date), Date, CurrentSessionDate());
@@ -1010,7 +1099,7 @@ Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 		Lines.Load(Quotation.Lines.Unload());
 		Total = Quotation.Total;
 	EndIf;
-	If Not CheckFilling() Then
+	If Not DeletionMark And Not CheckFilling() Then
 		Cancel = True;
 	EndIf;
 EndProcedure

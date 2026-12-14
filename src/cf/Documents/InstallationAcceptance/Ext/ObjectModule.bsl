@@ -29,7 +29,7 @@ Procedure Filling(FillingData, FillingText, StandardProcessing)
 
 EndProcedure
 
-// Tổng tiền và hạn thanh toán = ngày nghiệm thu + số ngày được nợ trên đơn hàng.
+// Khách luôn lấy theo phiếu xuất. Tổng tiền và hạn thanh toán = ngày nghiệm thu + số ngày được nợ trên đơn hàng.
 // Ghi sổ từ code không tự kiểm tra điền nên chạy lại kiểm tra để chặn dòng máy thiếu thẻ thiết bị.
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 
@@ -37,6 +37,9 @@ Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 		Return;
 	EndIf;
 	Total = Lines.Total("Amount");
+	If ValueIsFilled(GoodsIssue) Then
+		Customer = GoodsIssue.Customer;
+	EndIf;
 	If ValueIsFilled(GoodsIssue) And ValueIsFilled(GoodsIssue.SalesOrder) Then
 		PaymentDueDate = BegOfDay(Date) + GoodsIssue.SalesOrder.PaymentTermDays * 86400;
 	EndIf;
@@ -46,9 +49,12 @@ Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 
 EndProcedure
 
-// Ngày không trước phiếu xuất; mỗi dòng máy: số lượng 1 và có thẻ thiết bị
+// Phiếu xuất đã ghi sổ, ngày không trước phiếu xuất; mỗi dòng máy: số lượng 1 và có thẻ thiết bị
 Procedure FillCheckProcessing(Cancel, CheckedAttributes)
 
+	If ValueIsFilled(GoodsIssue) And Not GoodsIssue.Posted Then
+		PostingServer.ReportError("Phiếu xuất kho chưa được ghi sổ.", Cancel);
+	EndIf;
 	If ValueIsFilled(GoodsIssue) And Date < GoodsIssue.Date Then
 		PostingServer.ReportError("Ngày nghiệm thu không được trước ngày phiếu xuất kho.", Cancel);
 	EndIf;
@@ -106,7 +112,7 @@ Procedure Posting(Cancel, PostingMode)
 		EndIf;
 		For Each Config In Row.Item.FilterConfig Do
 			Record = RegisterRecords.FilterReplacements.Add();
-			Record.Period = Date; // bắt buộc: nền tảng 8.3.27 không tự điền Period khi ghi từ RegisterRecords ("Period cannot be empty")
+			Record.Period = Date; // bắt buộc: Period không tự điền khi ghi từ RegisterRecords (lỗi "Period cannot be empty")
 			Record.Equipment = Row.Equipment;
 			Record.Filter = Config.Filter;
 			Record.NextDueDate = AddMonth(BegOfDay(Date), Config.CycleMonths);

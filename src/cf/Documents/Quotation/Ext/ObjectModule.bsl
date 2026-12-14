@@ -12,10 +12,29 @@ Procedure Filling(FillingData, FillingText, StandardProcessing)
 
 EndProcedure
 
-// Tính lại giá theo ngày báo giá; kiểm soát trạng thái duyệt
+// Số lượng > 0, chiết khấu từ 0 đến 100%
+Procedure FillCheckProcessing(Cancel, CheckedAttributes)
+
+	For Each Row In Lines Do
+		If Row.Quantity <= 0 Then
+			PostingServer.ReportError(StrTemplate("Dòng %1: số lượng phải lớn hơn 0.", Row.LineNumber), Cancel);
+		EndIf;
+		If Row.DiscountPercent < 0 Or Row.DiscountPercent > 100 Then
+			PostingServer.ReportError(StrTemplate("Dòng %1: chiết khấu phải từ 0 đến %2.", Row.LineNumber, "100%"), Cancel);
+		EndIf;
+	EndDo;
+
+EndProcedure
+
+// Tính lại giá theo ngày báo giá; kiểm soát trạng thái duyệt.
+// Write() từ code không tự chạy FillCheckProcessing nên chạy lại kiểm tra ở đây (trừ báo giá đã đánh dấu xóa).
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 
 	If DataExchange.Load Then
+		Return;
+	EndIf;
+	If Not DeletionMark And Not CheckFilling() Then
+		Cancel = True;
 		Return;
 	EndIf;
 
