@@ -19,6 +19,10 @@ try {
     $doc.Close(); $word.Quit()
 } catch {
     Write-Host "Không dùng được Word ($_), thử LibreOffice..." -ForegroundColor Yellow
-    soffice --headless --convert-to pdf --outdir $DistDir $docx
+    # Bộ cài LibreOffice không thêm vào PATH; soffice.com (không phải .exe) để PowerShell đợi chuyển đổi xong
+    $soffice = Join-Path $env:ProgramFiles "LibreOffice\program\soffice.com"
+    if (-not (Test-Path $soffice)) { throw "Không thấy $soffice. Cài Word hoặc LibreOffice." }
+    & $soffice --headless --convert-to pdf --outdir $DistDir $docx
+    if (-not (Test-Path $pdf)) { throw "LibreOffice không tạo được $pdf" }
 }
 Write-Host "PDF: $pdf (mở và kiểm tra font tiếng Việt, mục lục, ảnh)" -ForegroundColor Green
