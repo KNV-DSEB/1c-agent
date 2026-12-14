@@ -671,8 +671,12 @@ Procedure Filling(FillingData, FillingText, StandardProcessing)
 	EndDo;
 EndProcedure
 
-// Giá theo bảng giá tại ngày thực hiện (không gõ tay), tổng tiền, hạn thanh toán; chỉ ghi sổ khi Hoàn thành
+// Giá theo bảng giá tại ngày thực hiện (không gõ tay), tổng tiền, hạn thanh toán; chỉ ghi sổ khi Hoàn thành.
+// Ghi sổ từ code không tự kiểm tra điền nên chạy lại kiểm tra để chặn lõi sai cấu hình và ngày trước nghiệm thu.
 Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
+	If DataExchange.Load Then
+		Return;
+	EndIf;
 	If ValueIsFilled(Equipment) Then
 		Customer = Equipment.Owner; // khách luôn là chủ thiết bị, tránh ghi nợ nhầm khách
 	EndIf;
@@ -682,10 +686,14 @@ Procedure BeforeWrite(Cancel, WriteMode, PostingMode)
 		Row.Amount = Row.Quantity * Row.Price;
 	EndDo;
 	Total = Lines.Total("Amount");
-	If WriteMode = DocumentWriteMode.Posting And Status <> Enums.MaintenanceStatuses.Completed Then
-		PostingServer.ReportError("Chỉ ghi sổ phiếu bảo trì ở trạng thái Hoàn thành.", Cancel);
-	EndIf;
 	PaymentDueDate = BegOfDay(Date) + Customer.PaymentTermDays * 86400;
+	If WriteMode = DocumentWriteMode.Posting Then
+		If Status <> Enums.MaintenanceStatuses.Completed Then
+			PostingServer.ReportError("Chỉ ghi sổ phiếu bảo trì ở trạng thái Hoàn thành.", Cancel);
+		ElsIf Not CheckFilling() Then
+			Cancel = True;
+		EndIf;
+	EndIf;
 EndProcedure
 
 // Số lượng > 0, lõi không lặp; lõi phải thuộc cấu hình của model; ngày không trước ngày nghiệm thu

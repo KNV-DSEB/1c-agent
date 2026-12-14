@@ -22,7 +22,11 @@ try {
     # Bộ cài LibreOffice không thêm vào PATH; soffice.com (không phải .exe) để PowerShell đợi chuyển đổi xong
     $soffice = Join-Path $env:ProgramFiles "LibreOffice\program\soffice.com"
     if (-not (Test-Path $soffice)) { throw "Không thấy $soffice. Cài Word hoặc LibreOffice." }
-    & $soffice --headless --convert-to pdf --outdir $DistDir $docx
+    if (Test-Path $pdf) { Remove-Item $pdf }
+    # Python đi kèm LibreOffice cập nhật mục lục rồi xuất PDF; --convert-to để mục lục rỗng nên chỉ dùng dự phòng
+    $loPython = Join-Path $env:ProgramFiles "LibreOffice\program\python.exe"
+    if (Test-Path $loPython) { & $loPython (Join-Path $PSScriptRoot "tools\lo_pdf_with_toc.py") $docx $pdf }
+    if (-not (Test-Path $pdf)) { & $soffice --headless --convert-to pdf --outdir $DistDir $docx }
     if (-not (Test-Path $pdf)) { throw "LibreOffice không tạo được $pdf" }
 }
 Write-Host "PDF: $pdf (mở và kiểm tra font tiếng Việt, mục lục, ảnh)" -ForegroundColor Green
